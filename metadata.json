@@ -1,0 +1,6 @@
+{
+  "name": "HistoLab",
+  "description": "Bilingual virtual histology laboratory featuring interactive microscopy, tissue identification, structure labeling, quizzes, and local study progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
