@@ -92,6 +92,46 @@ fun SpecimenVisual(
                 drawIntestineSchematic()
             }
         }
+        SpecimenVisualType.SCHEMATIC_HISTOTECH -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFAF6FA))) {
+                drawHistotechSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_BONE_OSTEON -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFF6F2EC))) {
+                drawBoneOsteonSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_SKELETAL_MUSCLE -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFDF5F7))) {
+                drawSkeletalMuscleSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_LIVER -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFBF4F6))) {
+                drawLiverSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_KIDNEY -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFAF5F8))) {
+                drawKidneySchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_LUNG -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFCFAFB))) {
+                drawLungSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_SKIN -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFFCF7F5))) {
+                drawSkinSchematic()
+            }
+        }
+        SpecimenVisualType.SCHEMATIC_LYMPH_NODE -> {
+            Canvas(modifier = modifier.fillMaxSize().background(Color(0xFFF4F1F8))) {
+                drawLymphNodeSchematic()
+            }
+        }
     }
 }
 

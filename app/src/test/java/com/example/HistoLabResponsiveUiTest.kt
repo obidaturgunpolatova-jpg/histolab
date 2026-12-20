@@ -3,6 +3,7 @@ package com.example
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue
@@ -40,16 +43,32 @@ class HistoLabResponsiveUiTest {
 
     private fun scrollToTag(tag: String) {
         composeRule.waitForIdle()
-        repeat(8) {
+        // First scroll down in small increments so LazyColumn items aren't skipped past
+        repeat(10) {
             val nodes = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes()
             if (nodes.isNotEmpty() && runCatching { composeRule.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess) {
                 return
             }
             composeRule.onNode(isRoot()).performTouchInput {
                 swipeUp(
-                    startY = height * 0.72f,
-                    endY = height * 0.22f,
-                    durationMillis = 250
+                    startY = height * 0.68f,
+                    endY = height * 0.42f,
+                    durationMillis = 200
+                )
+            }
+            composeRule.waitForIdle()
+        }
+        // Fallback: swipe back up toward top in case the target was above the viewport
+        repeat(10) {
+            val nodes = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes()
+            if (nodes.isNotEmpty() && runCatching { composeRule.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess) {
+                return
+            }
+            composeRule.onNode(isRoot()).performTouchInput {
+                swipeDown(
+                    startY = height * 0.32f,
+                    endY = height * 0.68f,
+                    durationMillis = 200
                 )
             }
             composeRule.waitForIdle()
@@ -64,6 +83,37 @@ class HistoLabResponsiveUiTest {
             found.isNotEmpty()
         )
         composeRule.onNodeWithTag(tag).performClick()
+        composeRule.waitForIdle()
+    }
+
+    private fun clickPracticeChip(tag: String) {
+        composeRule.waitForIdle()
+        repeat(6) {
+            val nodes = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes()
+            if (nodes.isNotEmpty() && runCatching { composeRule.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess) {
+                composeRule.onNodeWithTag(tag).performClick()
+                composeRule.waitForIdle()
+                return
+            }
+            // Scroll the practice tab chip row horizontally
+            val anyVisibleChip = composeRule.onAllNodes(hasTestTag("practice_tab_identify")).fetchSemanticsNodes()
+            val swipeY = if (anyVisibleChip.isNotEmpty()) {
+                anyVisibleChip.first().boundsInRoot.center.y
+            } else {
+                composeRule.onNode(isRoot()).getBoundsInRoot().top.value + 320f
+            }
+            composeRule.onNode(isRoot()).performTouchInput {
+                swipeLeft(
+                    startX = width * 0.85f,
+                    endX = width * 0.15f,
+                    durationMillis = 200
+                )
+            }
+            composeRule.waitForIdle()
+            @Suppress("UNUSED_VARIABLE")
+            val unused = swipeY
+        }
+        composeRule.onNodeWithTag(tag).performScrollTo().performClick()
         composeRule.waitForIdle()
     }
 
@@ -83,29 +133,39 @@ class HistoLabResponsiveUiTest {
 
     @Test
     @Config(qualifiers = "w412dp-h915dp-xxhdpi")
-    fun `standard phone navigates all screens, switches language, and runs core flows`() {
+    fun `standard phone navigates all screens, switches EN UZ RU, dual modes, microscope, resources, and settings`() {
         // Home rendered in EN
         composeRule.onNodeWithTag("hero_start_learning_btn").assertIsDisplayed()
 
-        // Switch EN -> UZ and verify live update across nav and hero CTA
+        // Switch EN -> UZ -> RU -> EN and verify live update
         composeRule.onNodeWithTag("lang_btn_uz").performClick()
         assertTrue(
             composeRule.onAllNodesWithText("Oʻrganish", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         )
+        composeRule.onNodeWithTag("lang_btn_ru").performClick()
+        assertTrue(
+            composeRule.onAllNodesWithText("Обучение", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        )
         composeRule.onNodeWithTag("lang_btn_en").performClick()
 
-        // Learn search & open topic detail
+        // Learn search & open topic detail with dual study modes
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("learn_search_input").performTextInput("epithel")
         composeRule.onNodeWithTag("topic_card_epithelial").performClick()
 
-        // Topic detail buttons & back
+        // Toggle Complete Study Material & back to Quick Review
+        waitForTagAndClick("study_mode_complete_btn")
+        composeRule.onNodeWithTag("study_mode_quick_btn").performScrollTo().performClick()
         composeRule.onNodeWithTag("topic_mark_complete_btn").performScrollTo().performClick()
         composeRule.onNodeWithTag("top_back_button").performClick()
 
-        // Microscope controls & fullscreen toggle
+        // Microscope objectives, optics toggle, ocular toggle, zoom, & fullscreen
         composeRule.onNodeWithTag("nav_microscope").performClick()
+        waitForTagAndClick("scope_obj_x40")
+        waitForTagAndClick("scope_optics_toggle")
+        waitForTagAndClick("scope_toggle_ocular")
         waitForTagAndClick("scope_zoom_in")
         waitForTagAndClick("scope_zoom_out")
         waitForTagAndClick("scope_toggle_annotations")
@@ -121,16 +181,31 @@ class HistoLabResponsiveUiTest {
         scrollToTag("identify_next_btn")
         composeRule.onNodeWithTag("identify_next_btn").assertIsDisplayed()
 
-        composeRule.onNodeWithTag("practice_tab_label").performClick()
+        clickPracticeChip("practice_tab_label")
         waitForTagAndClick("label_pin_1")
         waitForTagAndClick("label_option_0")
         waitForTagAndClick("label_submit_btn")
 
-        composeRule.onNodeWithTag("practice_tab_quiz").performClick()
+        clickPracticeChip("practice_tab_quiz")
         waitForTagAndClick("quiz_start_btn")
         waitForTagAndClick("quiz_option_0")
         scrollToTag("quiz_next_btn")
         composeRule.onNodeWithTag("quiz_next_btn").assertIsDisplayed()
+
+        // Drawer -> Glossary search
+        composeRule.onNodeWithTag("top_menu_button").performClick()
+        composeRule.onNodeWithTag("drawer_glossary_item").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("glossary_search_input").assertIsDisplayed().performTextInput("osteo")
+
+        // Settings screen & language switch
+        composeRule.onNodeWithTag("top_settings_button").performClick()
+        composeRule.onNodeWithTag("settings_lang_ru").assertIsDisplayed().performClick()
+        assertTrue(
+            composeRule.onAllNodesWithText("Настройки", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        )
+        composeRule.onNodeWithTag("settings_lang_en").performClick()
+        composeRule.onNodeWithTag("top_back_button").performClick()
 
         // Progress screen & reset confirmation dialog
         composeRule.onNodeWithTag("nav_progress").performClick()
@@ -140,12 +215,13 @@ class HistoLabResponsiveUiTest {
 
     @Test
     @Config(qualifiers = "w320dp-h568dp-xxhdpi")
-    fun `compact phone renders all destinations in UZ without crash`() {
-        composeRule.onNodeWithTag("lang_btn_uz").performClick()
+    fun `compact phone renders all destinations in RU without crash`() {
+        composeRule.onNodeWithTag("lang_btn_ru").performClick()
         composeRule.onNodeWithTag("hero_start_learning_btn").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("topic_card_epithelial").performClick()
+        composeRule.onNodeWithTag("study_mode_complete_btn").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("topic_open_microscope_btn").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("topic_mark_complete_btn").performScrollTo().assertIsDisplayed()
 
@@ -155,13 +231,13 @@ class HistoLabResponsiveUiTest {
         composeRule.onNodeWithTag("scope_exit_fullscreen_btn").performClick()
 
         composeRule.onNodeWithTag("nav_practice").performClick()
-        composeRule.onNodeWithTag("practice_tab_label").performClick()
-        composeRule.onNodeWithTag("practice_tab_quiz").performClick()
+        scrollToTag("identify_opt_0")
+        composeRule.onNodeWithTag("identify_opt_0").assertIsDisplayed()
 
         composeRule.onNodeWithTag("nav_progress").performClick()
         composeRule.waitForIdle()
         assertTrue(
-            composeRule.onAllNodesWithText("Mening natijalarim", substring = true)
+            composeRule.onAllNodesWithText("Прогресс", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         )
     }
@@ -181,6 +257,7 @@ class HistoLabResponsiveUiTest {
     @Config(qualifiers = "w960dp-h600dp-xhdpi")
     fun `tablet layout renders home, drawer, microscope, and practice without crash`() {
         composeRule.onNodeWithTag("top_menu_button").performClick()
+        composeRule.onNodeWithTag("drawer_settings_item").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Identify the Tissue").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("identify_diff_beginner").assertIsDisplayed()
 

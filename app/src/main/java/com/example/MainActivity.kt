@@ -29,12 +29,16 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,12 +70,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.BilingualStrings
 import com.example.model.AppDestination
 import com.example.model.PracticeTab
+import com.example.model.ResourceTab
 import com.example.ui.components.HistoLabTopBar
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LearnScreen
 import com.example.ui.screens.MicroscopeScreen
 import com.example.ui.screens.PracticeHubScreen
 import com.example.ui.screens.ProgressScreen
+import com.example.ui.screens.ResourcesScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TopicDetailScreen
 import com.example.ui.theme.HistoLabTheme
 import com.example.ui.theme.HistoMutedText
@@ -119,16 +126,20 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
         NavItem(AppDestination.PROGRESS, strings.navProgress, Icons.Filled.Analytics, Icons.Outlined.Analytics)
     )
 
-    val activeNavDestination = if (state.destination == AppDestination.TOPIC_DETAIL) {
-        AppDestination.LEARN
-    } else state.destination
+    val activeNavDestination = when (state.destination) {
+        AppDestination.TOPIC_DETAIL -> AppDestination.LEARN
+        else -> state.destination
+    }
 
-    // Close drawer first on system Back press
+    val isSubScreen = state.destination == AppDestination.TOPIC_DETAIL ||
+        state.destination == AppDestination.RESOURCES ||
+        state.destination == AppDestination.SETTINGS
+
     if (drawerState.isOpen) {
         BackHandler {
             scope.launch { drawerState.close() }
         }
-    } else if (state.destination != AppDestination.HOME && state.destination != AppDestination.TOPIC_DETAIL) {
+    } else if (state.destination != AppDestination.HOME && !isSubScreen) {
         BackHandler {
             viewModel.navigateTo(AppDestination.HOME)
         }
@@ -160,28 +171,19 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                     NavigationDrawerItem(
                         label = { Text(strings.navHome) },
                         selected = state.destination == AppDestination.HOME,
-                        onClick = {
-                            viewModel.navigateTo(AppDestination.HOME)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.navigateTo(AppDestination.HOME); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.Home, contentDescription = null) }
                     )
                     NavigationDrawerItem(
                         label = { Text(strings.navLearn) },
                         selected = activeNavDestination == AppDestination.LEARN,
-                        onClick = {
-                            viewModel.navigateTo(AppDestination.LEARN)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.navigateTo(AppDestination.LEARN); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) }
                     )
                     NavigationDrawerItem(
                         label = { Text(strings.navScope) },
                         selected = state.destination == AppDestination.MICROSCOPE,
-                        onClick = {
-                            viewModel.navigateTo(AppDestination.MICROSCOPE)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.navigateTo(AppDestination.MICROSCOPE); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.Biotech, contentDescription = null) }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -190,29 +192,42 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                     NavigationDrawerItem(
                         label = { Text(strings.identifyTitle) },
                         selected = state.destination == AppDestination.PRACTICE && state.practiceTab == PracticeTab.IDENTIFY,
-                        onClick = {
-                            viewModel.openPractice(PracticeTab.IDENTIFY)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.openPractice(PracticeTab.IDENTIFY); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.Search, contentDescription = null) }
                     )
                     NavigationDrawerItem(
                         label = { Text(strings.labelTitle) },
                         selected = state.destination == AppDestination.PRACTICE && state.practiceTab == PracticeTab.LABEL,
-                        onClick = {
-                            viewModel.openPractice(PracticeTab.LABEL)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.openPractice(PracticeTab.LABEL); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.CenterFocusStrong, contentDescription = null) }
                     )
                     NavigationDrawerItem(
                         label = { Text(strings.quizTitle) },
                         selected = state.destination == AppDestination.PRACTICE && state.practiceTab == PracticeTab.QUIZ,
-                        onClick = {
-                            viewModel.openPractice(PracticeTab.QUIZ)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.openPractice(PracticeTab.QUIZ); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.Quiz, contentDescription = null) }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    HorizontalDivider(color = HistoSoftGray)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    NavigationDrawerItem(
+                        label = { Text(ResourceTab.GLOSSARY.title.get(state.language)) },
+                        selected = state.destination == AppDestination.RESOURCES && state.resourceTab == ResourceTab.GLOSSARY,
+                        onClick = { viewModel.openResources(ResourceTab.GLOSSARY); scope.launch { drawerState.close() } },
+                        icon = { Icon(Icons.Outlined.AutoStories, contentDescription = null) },
+                        modifier = Modifier.testTag("drawer_glossary_item")
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(ResourceTab.IMAGE_LIBRARY.title.get(state.language)) },
+                        selected = state.destination == AppDestination.RESOURCES && state.resourceTab == ResourceTab.IMAGE_LIBRARY,
+                        onClick = { viewModel.openResources(ResourceTab.IMAGE_LIBRARY); scope.launch { drawerState.close() } },
+                        icon = { Icon(Icons.Outlined.Collections, contentDescription = null) }
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(ResourceTab.NOTEBOOK.title.get(state.language)) },
+                        selected = state.destination == AppDestination.RESOURCES && state.resourceTab == ResourceTab.NOTEBOOK,
+                        onClick = { viewModel.openResources(ResourceTab.NOTEBOOK); scope.launch { drawerState.close() } },
+                        icon = { Icon(Icons.Outlined.EditNote, contentDescription = null) }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     HorizontalDivider(color = HistoSoftGray)
@@ -220,11 +235,15 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                     NavigationDrawerItem(
                         label = { Text(strings.navProgress) },
                         selected = state.destination == AppDestination.PROGRESS,
-                        onClick = {
-                            viewModel.navigateTo(AppDestination.PROGRESS)
-                            scope.launch { drawerState.close() }
-                        },
+                        onClick = { viewModel.navigateTo(AppDestination.PROGRESS); scope.launch { drawerState.close() } },
                         icon = { Icon(Icons.Outlined.Analytics, contentDescription = null) }
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(strings.navSettings) },
+                        selected = state.destination == AppDestination.SETTINGS,
+                        onClick = { viewModel.openSettings(); scope.launch { drawerState.close() } },
+                        icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                        modifier = Modifier.testTag("drawer_settings_item")
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -247,9 +266,10 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                     HistoLabTopBar(
                         language = state.language,
                         onLanguageSelected = viewModel::setLanguage,
-                        showBackButton = state.destination == AppDestination.TOPIC_DETAIL,
+                        showBackButton = isSubScreen,
                         onBackClick = viewModel::navigateBack,
-                        onMenuClick = { scope.launch { drawerState.open() } }
+                        onMenuClick = { scope.launch { drawerState.open() } },
+                        onSettingsClick = { viewModel.openSettings() }
                     )
                 },
                 bottomBar = {
@@ -302,9 +322,7 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                             containerColor = Color.White,
                             modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
                         ) {
-                            Column(
-                                modifier = Modifier.verticalScroll(rememberScrollState())
-                            ) {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 navItems.forEach { item ->
                                     val selected = activeNavDestination == item.destination
@@ -341,44 +359,73 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                     }
 
                     Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        val bookmarkedTopicIds = state.bookmarks.filter { it.itemType == "topic" }.map { it.itemId }.toSet()
+                        val downloadedTopicIds = state.downloads.map { it.categoryId }.toSet()
+
                         when (state.destination) {
                             AppDestination.HOME -> HomeScreen(
                                 language = state.language,
                                 completedTopicIds = state.progress.completedTopicIds,
                                 onStartLearning = { viewModel.navigateTo(AppDestination.LEARN) },
                                 onExploreMicroscope = { viewModel.navigateTo(AppDestination.MICROSCOPE) },
-                                onOpenTopic = viewModel::openTopic,
+                                onOpenTopic = { viewModel.openTopic(it) },
                                 onOpenSpecimen = viewModel::openSpecimen,
                                 onOpenPractice = viewModel::openPractice,
+                                onOpenResources = viewModel::openResources,
                                 onOpenProgress = { viewModel.navigateTo(AppDestination.PROGRESS) }
                             )
                             AppDestination.LEARN -> LearnScreen(
                                 language = state.language,
                                 query = state.learnQuery,
                                 completedTopicIds = state.progress.completedTopicIds,
+                                bookmarkedTopicIds = bookmarkedTopicIds,
+                                downloadedTopicIds = downloadedTopicIds,
                                 onQueryChange = viewModel::updateLearnQuery,
-                                onSelectCategory = viewModel::openTopic
+                                onSelectCategory = { viewModel.openTopic(it) }
                             )
                             AppDestination.TOPIC_DETAIL -> TopicDetailScreen(
                                 language = state.language,
                                 category = state.selectedCategory,
+                                studyMode = state.studyMode,
                                 isCompleted = state.progress.completedTopicIds.contains(state.selectedCategory.id),
+                                isBookmarked = state.selectedCategory.id in bookmarkedTopicIds,
+                                isDownloaded = state.selectedCategory.id in downloadedTopicIds,
+                                onSelectStudyMode = viewModel::setStudyMode,
                                 onToggleComplete = { viewModel.toggleTopicCompleted(state.selectedCategory.id) },
+                                onToggleBookmark = { viewModel.toggleBookmark("topic", state.selectedCategory.id) },
+                                onToggleDownload = { viewModel.toggleDownloadModule(state.selectedCategory.id) },
+                                onSaveNote = { title, body ->
+                                    viewModel.saveNote(null, title, body, "topic", state.selectedCategory.id)
+                                },
                                 onOpenMicroscope = viewModel::openSpecimen,
                                 onBack = viewModel::navigateBack
                             )
                             AppDestination.MICROSCOPE -> MicroscopeScreen(
                                 language = state.language,
                                 selectedSpecimenId = state.selectedSpecimenId,
-                                onSelectSpecimen = viewModel::selectSpecimenInScope
+                                defaultOcular = state.settings.circularOcularDefault,
+                                defaultScaleBar = state.settings.showScaleBarDefault,
+                                showSimNotice = state.settings.showSimulationNotice,
+                                isBookmarked = state.bookmarks.any { it.key == "specimen:${state.selectedSpecimenId}" },
+                                onSelectSpecimen = viewModel::selectSpecimenInScope,
+                                onToggleBookmark = { viewModel.toggleBookmark("specimen", state.selectedSpecimenId) },
+                                onSaveNote = { title, body ->
+                                    viewModel.saveNote(null, title, body, "specimen", state.selectedSpecimenId)
+                                }
                             )
                             AppDestination.PRACTICE -> PracticeHubScreen(
                                 state = state,
                                 onSelectTab = viewModel::setPracticeTab,
                                 onIdentifyCompleted = viewModel::recordIdentifyCompleted,
                                 onLabelCompleted = viewModel::recordLabelCompleted,
+                                onGameCompleted = viewModel::recordGameCompleted,
+                                onFinishTimedExam = viewModel::finishTimedExam,
+                                onRecordMistake = viewModel::recordMistake,
+                                onClearMistakes = viewModel::clearMistakes,
                                 onQuizCategoryFilter = viewModel::setQuizCategoryFilter,
                                 onQuizDifficultyFilter = viewModel::setQuizDifficultyFilter,
+                                onQuizClinicalOnly = viewModel::setQuizClinicalOnly,
+                                onQuizRandomize = viewModel::setQuizRandomize,
                                 onStartQuiz = viewModel::startQuiz,
                                 onSelectQuizOption = viewModel::answerQuizQuestion,
                                 onNextQuizQuestion = viewModel::nextQuizQuestion,
@@ -388,10 +435,34 @@ fun HistoLabApp(viewModel: HistoLabViewModel) {
                             AppDestination.PROGRESS -> ProgressScreen(
                                 language = state.language,
                                 progress = state.progress,
-                                onOpenTopic = viewModel::openTopic,
+                                unlockedAchievements = state.achievements,
+                                onOpenTopic = { viewModel.openTopic(it) },
                                 onOpenSpecimen = viewModel::openSpecimen,
                                 onOpenPractice = viewModel::openPractice,
                                 onResetProgress = viewModel::resetAllProgress
+                            )
+                            AppDestination.RESOURCES -> ResourcesScreen(
+                                language = state.language,
+                                activeTab = state.resourceTab,
+                                notes = state.notes,
+                                bookmarks = state.bookmarks,
+                                downloads = state.downloads,
+                                onSelectTab = viewModel::setResourceTab,
+                                onSaveNote = { id, title, body -> viewModel.saveNote(id, title, body) },
+                                onDeleteNote = viewModel::deleteNote,
+                                onToggleBookmark = viewModel::toggleBookmark,
+                                onDownloadAll = viewModel::downloadAllModules,
+                                onOpenTopic = { viewModel.openTopic(it) },
+                                onOpenSpecimen = viewModel::openSpecimen,
+                                onBack = viewModel::navigateBack
+                            )
+                            AppDestination.SETTINGS -> SettingsScreen(
+                                settings = state.settings,
+                                downloadedCount = state.downloads.size,
+                                onSelectLanguage = viewModel::setLanguage,
+                                onUpdateDefaults = { oc, sb, sn -> viewModel.updateMicroscopeDefaults(oc, sb, sn) },
+                                onClearDownloads = viewModel::clearDownloads,
+                                onBack = viewModel::navigateBack
                             )
                         }
                     }

@@ -25,9 +25,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Search
@@ -57,6 +59,7 @@ import com.example.data.SpecimenCatalog
 import com.example.model.AppLanguage
 import com.example.model.HistologyCategory
 import com.example.model.PracticeTab
+import com.example.model.ResourceTab
 import com.example.model.SpecimenVisualType
 import com.example.ui.components.CodePill
 import com.example.ui.components.DifficultyBadge
@@ -83,18 +86,21 @@ fun HomeScreen(
     onOpenTopic: (HistologyCategory) -> Unit,
     onOpenSpecimen: (String) -> Unit,
     onOpenPractice: (PracticeTab) -> Unit,
+    onOpenResources: (ResourceTab) -> Unit = {},
     onOpenProgress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val strings = BilingualStrings.of(language)
     val featuredCategories = listOf(
+        HistologyCategory.GENERAL_HISTOLOGY,
         HistologyCategory.EPITHELIAL,
         HistologyCategory.CARTILAGE_BONE,
         HistologyCategory.BLOOD,
-        HistologyCategory.MUSCLE
+        HistologyCategory.MUSCLE,
+        HistologyCategory.RESPIRATORY_URINARY_ENDOCRINE
     )
     val recentSpecimens = SpecimenCatalog.specimens.filter {
-        it.id in listOf("spec_epithelium", "spec_cardiac", "spec_cartilage", "spec_blood")
+        it.id in listOf("spec_epithelium", "spec_cardiac", "spec_liver", "spec_kidney", "spec_lymph_node")
     }
 
     LazyColumn(
@@ -149,9 +155,9 @@ fun HomeScreen(
                         color = HistoWarmWhite.copy(alpha = 0.84f)
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                    // Embedded framed micrograph strip
+                    // Framed micrograph preview
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -176,7 +182,11 @@ fun HomeScreen(
                                 color = HistoNavy.copy(alpha = 0.88f)
                             ) {
                                 val heroSpec = SpecimenCatalog.findById("spec_epithelium")
-                                val heroStainShort = if (language == AppLanguage.UZ) "G&E" else "H&E"
+                                val heroStainShort = when (language) {
+                                    AppLanguage.UZ -> "G&E"
+                                    AppLanguage.RU -> "Г&Э"
+                                    AppLanguage.EN -> "H&E"
+                                }
                                 Text(
                                     text = "${heroSpec.code} • $heroStainShort • ${heroSpec.baseMagnification}",
                                     style = MaterialTheme.typography.labelSmall,
@@ -187,7 +197,7 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
@@ -202,10 +212,7 @@ fun HomeScreen(
                                 contentColor = Color.White
                             )
                         ) {
-                            Text(
-                                text = strings.ctaStartLearning,
-                                style = MaterialTheme.typography.labelLarge
-                            )
+                            Text(text = strings.ctaStartLearning, style = MaterialTheme.typography.labelLarge)
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -224,16 +231,9 @@ fun HomeScreen(
                             border = BorderStroke(1.2.dp, HistoWarmWhite.copy(alpha = 0.45f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = HistoWarmWhite)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Biotech,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Icon(Icons.Outlined.Biotech, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = strings.ctaExploreMicroscope,
-                                style = MaterialTheme.typography.labelLarge
-                            )
+                            Text(text = strings.ctaExploreMicroscope, style = MaterialTheme.typography.labelLarge)
                         }
                     }
 
@@ -241,7 +241,7 @@ fun HomeScreen(
                     Text(
                         text = strings.brandTagline,
                         style = MaterialTheme.typography.labelMedium.copy(fontStyle = FontStyle.Italic),
-                        color = HistoWarmWhite.copy(alpha = 0.65f)
+                        color = HistoWarmWhite.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -249,7 +249,7 @@ fun HomeScreen(
 
         // Intro Card
         item {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
                 SectionDotHeader(title = strings.introSectionTitle)
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(
@@ -267,7 +267,7 @@ fun HomeScreen(
             }
         }
 
-        // Main Learning Features (2x3 clean lab modules)
+        // Main Learning Modules (2x4 grid covering all major capabilities)
         item {
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 SectionDotHeader(title = strings.featuresSectionTitle)
@@ -279,7 +279,9 @@ fun HomeScreen(
                     Triple(Icons.Outlined.Search, strings.featureIdentifyTitle to strings.featureIdentifyBody) { onOpenPractice(PracticeTab.IDENTIFY) },
                     Triple(Icons.Outlined.CenterFocusStrong, strings.featureLabelTitle to strings.featureLabelBody) { onOpenPractice(PracticeTab.LABEL) },
                     Triple(Icons.Outlined.Quiz, strings.featureQuizTitle to strings.featureQuizBody) { onOpenPractice(PracticeTab.QUIZ) },
-                    Triple(Icons.Outlined.Analytics, strings.featureProgressTitle to strings.featureProgressBody) { onOpenProgress() }
+                    Triple(Icons.Outlined.Analytics, strings.featureProgressTitle to strings.featureProgressBody) { onOpenProgress() },
+                    Triple(Icons.Outlined.AutoStories, strings.featureGlossaryTitle to strings.featureGlossaryBody) { onOpenResources(ResourceTab.GLOSSARY) },
+                    Triple(Icons.Outlined.EditNote, strings.featureNotebookTitle to strings.featureNotebookBody) { onOpenResources(ResourceTab.NOTEBOOK) }
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -305,7 +307,7 @@ fun HomeScreen(
 
         // Featured Histology Topics
         item {
-            Column(modifier = Modifier.padding(top = 28.dp)) {
+            Column(modifier = Modifier.padding(top = 26.dp)) {
                 SectionDotHeader(
                     title = strings.featuredTopicsTitle,
                     actionLabel = strings.viewAll,
@@ -334,7 +336,7 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(110.dp)
+                                        .height(108.dp)
                                         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                                 ) {
                                     SpecimenVisual(
@@ -344,9 +346,7 @@ fun HomeScreen(
                                     )
                                     CodePill(
                                         code = category.code,
-                                        modifier = Modifier
-                                            .align(Alignment.TopStart)
-                                            .padding(8.dp)
+                                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                                     )
                                     if (isDone) {
                                         Icon(
@@ -393,15 +393,13 @@ fun HomeScreen(
             }
         }
 
-        // Recently Added Learning Materials
+        // Slide Library Preview
         item {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 28.dp)) {
-                SectionDotHeader(title = strings.recentMaterialsTitle)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = strings.recentMaterialsSubtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HistoMutedText
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 26.dp)) {
+                SectionDotHeader(
+                    title = strings.recentMaterialsTitle,
+                    actionLabel = strings.viewAll,
+                    onActionClick = { onOpenResources(ResourceTab.IMAGE_LIBRARY) }
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -420,9 +418,7 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp))
                                 ) {
                                     SpecimenVisual(
                                         visualType = spec.visualType,
@@ -488,17 +484,19 @@ fun HomeScreen(
                         StepRow(title = strings.step2Title, body = strings.step2Body)
                         HorizontalDivider(color = HistoSoftGray)
                         StepRow(title = strings.step3Title, body = strings.step3Body)
+                        HorizontalDivider(color = HistoSoftGray)
+                        StepRow(title = strings.step4Title, body = strings.step4Body)
                     }
                 }
             }
         }
 
-        // Footer with navigation summary & Educational Disclaimer
+        // Footer with Educational Disclaimer
         item {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 28.dp),
+                    .padding(horizontal = 20.dp, vertical = 26.dp),
                 shape = RoundedCornerShape(16.dp),
                 color = HistoSoftGray.copy(alpha = 0.65f),
                 border = BorderStroke(1.dp, HistoBorder)
@@ -525,9 +523,9 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = HistoMutedText
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = strings.footerNoLoginNote,
+                        text = strings.localStorageNote,
                         style = MaterialTheme.typography.labelMedium,
                         color = HistoTealDark
                     )
@@ -547,16 +545,14 @@ private fun FeatureModuleCard(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 142.dp)
+            .heightIn(min = 140.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
         border = BorderStroke(1.dp, HistoSoftGray)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
+            modifier = Modifier.fillMaxSize().padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Box(
@@ -566,12 +562,7 @@ private fun FeatureModuleCard(
                     .background(HistoTealSoft),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = HistoTealDark,
-                    modifier = Modifier.size(20.dp)
-                )
+                Icon(icon, contentDescription = null, tint = HistoTealDark, modifier = Modifier.size(20.dp))
             }
             Column {
                 Text(
@@ -597,16 +588,8 @@ private fun FeatureModuleCard(
 @Composable
 private fun StepRow(title: String, body: String) {
     Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = HistoNavy
-        )
+        Text(text = title, style = MaterialTheme.typography.titleMedium, color = HistoNavy)
         Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = HistoMutedText
-        )
+        Text(text = body, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText)
     }
 }

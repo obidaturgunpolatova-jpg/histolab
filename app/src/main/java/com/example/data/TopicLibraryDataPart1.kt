@@ -7,261 +7,297 @@ import com.example.model.QuickCheckQuestion
 import com.example.model.TopicDetail
 
 object TopicLibraryDataPart1 {
+
     val topics: List<TopicDetail> = listOf(
+        TopicDetail(
+            category = HistologyCategory.GENERAL_HISTOLOGY,
+            primarySpecimenId = "spec_histotech",
+            introduction = LocalizedText(
+                "General histology studies how biological tissues are prepared, stained, and examined under light and electron microscopy—from biopsy fixation to coverslipping and artifact recognition.",
+                "Umumiy gistologiya biologik toʻqimalarni yorugʻlik va elektron mikroskopiya uchun tayyorlash, boʻyash hamda artefaktlarni farqlash usullarini oʻrganadi.",
+                "Общая гистология изучает методы подготовки, окраски и микроскопического анализа тканей — от фиксации биопсии до распознавания артефактов."
+            ),
+            classification = listOf(
+                LocalizedText("Light Microscopy (brightfield, phase-contrast, fluorescence, confocal)", "Yorugʻlik mikroskopiyasi (yorugʻ maydon, faza-kontrast, fluoressent)", "Световая микроскопия (светлопольная, фазово-контрастная, флуоресцентная)"),
+                LocalizedText("Electron Microscopy (TEM ultrastructure, SEM surface 3D)", "Elektron mikroskopiya (TEM ultratuzilma, SEM sirt)", "Электронная микроскопия (ТЭМ ультраструктура, СЭМ поверхность)"),
+                LocalizedText("Routine & Special Stains (H&E, PAS, Masson trichrome, Verhoeff, silver)", "Asosiy va maxsus boʻyoqlar (G&E, PAS, Masson, Verhoeff, kumush)", "Рутинные и спец. окраски (Г&Э, ШИК, трихром по Массону, Верхофф, серебро)"),
+                LocalizedText("Immunohistochemistry (IHC) & in situ hybridization", "Immunogistoximiya (IGX) va gibridizatsiya", "Иммуногистохимия (ИГХ) и гибридизация in situ")
+            ),
+            characteristics = listOf(
+                LocalizedText("Fixation (10% neutral buffered formalin) halts autolysis by cross-linking proteins.", "Fiksatsiya (10% formalin) oqsillarni bogʻlab autolizni toʻxtatadi.", "Фиксация (10% забуференный формалин) останавливает аутолиз сшивкой белков."),
+                LocalizedText("Graded alcohols dehydrate; xylene clears; paraffin embeds for 4–6 µm microtomy.", "Spirtlar degidratatsiya qiladi, ksilol yoritadi, parafin 4–6 mkm kesma uchun qotiradi.", "Спирты обезвоживают, ксилол просветляет, парафин позволяет резать 4–6 мкм."),
+                LocalizedText("Hematoxylin (basic dye) stains acidic DNA/rRNA purple-blue; eosin (acidic) stains proteins pink.", "Gematoksilin kislotali DNK/rRNKni binafshaga, eozin oqsillarni pushtiga boʻyaydi.", "Гематоксилин красит ДНК/рРНК в фиолетово-синий, эозин белки — в розовый.")
+            ),
+            mainCellTypes = listOf(
+                LocalizedText("Nucleus (basophilic euchromatin vs heterochromatin)", "Yadro (euxromatin va geteroxromatin)", "Ядро (эухроматин и гетерохроматин)"),
+                LocalizedText("Ribosome-rich cytoplasm (basophilic, e.g., plasma cells)", "Ribosomaga boy bazofil sitoplazma", "Базофильная цитоплазма, богатая рибосомами"),
+                LocalizedText("Mitochondria-rich cytoplasm (eosinophilic, e.g., parietal cells)", "Mitoxondriyaga boy eozinofil sitoplazma", "Эозинофильная цитоплазма, богатая митохондриями")
+            ),
+            importantStructures = listOf(
+                LocalizedText("Microtome blade & paraffin ribbon", "Mikrotom pichogʻi va parafin lenta", "Нож микротома и парафиновая лента"),
+                LocalizedText("Common artifacts: shrinkage cleft, chatter, tissue fold, air bubble", "Artefaktlar: qisqarish yorigʻi, tebranish izi, burma, havo pufagi", "Артефакты: усадочная щель, полосы ножа, складка, пузырёк воздуха"),
+                LocalizedText("Objective numerical aperture (NA) governs true optical resolution", "Obyektiv sonli aperturasi (NA) optik ajratishni belgilaydi", "Числовая апертура объектива (NA) определяет разрешение")
+            ),
+            functions = listOf(
+                LocalizedText("Preserve native tissue architecture for accurate diagnostic interpretation.", "Toʻqima tuzilishini aniq baholash uchun tabiiy holatda saqlash.", "Сохранение структуры ткани для точной морфологической оценки."),
+                LocalizedText("Localize specific carbohydrates (PAS), collagen (Masson), or antigens (IHC).", "Uglevod (PAS), kollagen (Masson) yoki antigenlarni (IGX) aniqlash.", "Выявление углеводов (ШИК), коллагена (Массон) и антигенов (ИГХ).")
+            ),
+            identificationTips = listOf(
+                LocalizedText("Air bubbles show crisp dark refractive rings under coverslips.", "Havo pufaklari aniq qora sindiruvchi halqaga ega.", "Пузырьки воздуха имеют чёткий тёмный преломляющий контур."),
+                LocalizedText("Folds appear as double-thick, hyper-stained linear bands.", "Burmalar ikki baravar qalin toʻq chiziq koʻrinishida boʻladi.", "Складки выглядят как перекрашенные двойные тёмные полосы."),
+                LocalizedText("Empty lipid spaces reflect xylene dissolution during processing.", "Boʻsh yogʻ vakuolalari ksilolda erib ketish natijasidir.", "Пустые вакуоли липидов — следствие растворения в ксилоле.")
+            ),
+            examFacts = listOf(
+                LocalizedText("Limit of brightfield light microscope resolution is ~0.2 µm (Abbe equation).", "Yorugʻlik mikroskopi ajratish chegarasi ~0.2 mkm.", "Предел разрешения светового микроскопа ~0.2 мкм."),
+                LocalizedText("Frozen sections skip dehydration/embedding for rapid intraoperative biopsy.", "Muzlatilgan kesmalar shoshilinch operatsiya ichi diagnostikasida ishlatiladi.", "Криостатные срезы применяют для срочной интраоперационной биопсии.")
+            ),
+            hierarchy = HierarchyBreakdown(
+                LocalizedText("Tissue section", "Toʻqima kesmasi", "Гистологический срез"),
+                LocalizedText("Stained cell profiles", "Boʻyalgan hujayralar", "Окрашенные клетки"),
+                LocalizedText("Extracellular stains (PAS/Masson)", "Matritsa boʻyoqlari", "Окраска матрикса"),
+                LocalizedText("Paraffin-embedded block", "Parafin bloki", "Парафиновый блок"),
+                LocalizedText("Whole organ biopsy", "Aʼzo biopsiyasi", "Биопсия органа")
+            ),
+            quickCheck = QuickCheckQuestion(
+                LocalizedText("Why do mature adipocytes look empty in routine paraffin H&E sections?", "Nima uchun yetuk adipotsitlar oddiy parafin G&E kesmalarida boʻsh koʻrinadi?", "Почему зрелые адипоциты выглядят пустыми на парафиновых срезах Г&Э?"),
+                listOf(
+                    LocalizedText("Lipids dissolve in alcohol/xylene during clearing", "Lipidlar spirt va ksilolda erib ketadi", "Липиды растворяются в спиртах и ксилоле при проводке"),
+                    LocalizedText("Hematoxylin destroys lipid membranes", "Gematoksilin lipidni yemiradi", "Гематоксилин разрушает липиды"),
+                    LocalizedText("Adipocytes contain only water", "Adipotsitlarda faqat suv bor", "Адипоциты содержат только воду"),
+                    LocalizedText("Formalin evaporates neutral fats", "Formalin yogʻni bugʻlatadi", "Формалин испаряет жиры")
+                ),
+                0,
+                LocalizedText("Dehydrating alcohols and clearing xylene extract neutral triglycerides, leaving a thin cytoplasmic rim.", "Spirtlar va ksilol triglitseridlarni eritib, faqat yupqa chet halqani qoldiradi.", "Обезвоживающие спирты и ксилол вымывают триглицериды, оставляя тонкий ободок цитоплазмы.")
+            )
+        ),
         TopicDetail(
             category = HistologyCategory.EPITHELIAL,
             primarySpecimenId = "spec_epithelium",
             introduction = LocalizedText(
-                "Epithelial tissue forms continuous sheets of tightly joined cells that line body surfaces, hollow cavities, and exocrine or endocrine glands. It exhibits strict apical-basal polarity and receives nutrients by diffusion across an underlying basement membrane.",
-                "Epitelial toʻqima tana sirtlari, ichi boʻsh aʼzolar va bezlarni qoplovchi zich birikkan hujayra qatlamlaridan iborat. U qatʼiy apikal-bazal qutblanishga ega boʻlib, ozuqa moddalarini bazal membrana orqali diffuziya yoʻli bilan oladi."
-            ),
-            hierarchy = HierarchyBreakdown(
-                tissue = LocalizedText("Epithelial tissue (avascular lining sheet)", "Epitelial toʻqima (qon tomirsiz qoplama qavat)"),
-                cell = LocalizedText("Enterocyte, goblet cell, basal cell", "Enterotsit, qadahsimon hujayra, bazal hujayra"),
-                matrix = LocalizedText("Minimal intercellular space; thin basal lamina", "Minimal hujayralararo boʻshliq; yupqa bazal lamina"),
-                structure = LocalizedText("Brush border (microvilli), tight junctions, desmosomes", "Choʻtkasimon hoshiya (mikrovorsinkalar), zich tutashmalar"),
-                organ = LocalizedText("Small intestine mucosa, epidermis, renal tubules", "Ingichka ichak shilliq qavati, epidermis, buyrak kanalchalari")
+                "Epithelial tissue consists of tightly apposed, polarized cells forming protective sheets lining cavities/surfaces and constituting exocrine and endocrine glands.",
+                "Epitelial toʻqima boʻshliqlarni qoplovchi va bezlarni hosil qiluvchi zich joylashgan qutblangan hujayralardan iborat.",
+                "Эпителиальная ткань состоит из плотно сомкнутых поляризованных клеток, выстилающих поверхности и формирующих железы."
             ),
             classification = listOf(
-                LocalizedText("Simple squamous (endothelium, alveoli) — diffusion", "Bir qavatli yassi (endoteliy, alveolalar) — diffuziya"),
-                LocalizedText("Simple cuboidal (thyroid follicles, ducts) — secretion", "Bir qavatli kubsimon (qalqonsimon bez follikulalari) — sekretsiya"),
-                LocalizedText("Simple columnar (intestine, stomach) — absorption", "Bir qavatli ustunsimon (ichak, oshqozon) — soʻrilish"),
-                LocalizedText("Pseudostratified ciliated columnar (trachea) — mucociliary clearance", "Koʻp qatorli kiprikli (traxeya) — shilliq-kiprikli tozalash"),
-                LocalizedText("Stratified squamous (skin, esophagus) — protection", "Koʻp qavatli yassi (teri, qiziloʻngach) — himoya"),
-                LocalizedText("Transitional epithelium / urothelium (bladder) — distensibility", "Oʻtuvchi epiteliy / uroteliy (qovuq) — choʻziluvchanlik")
+                LocalizedText("Simple: squamous, cuboidal, columnar, pseudostratified ciliated", "Bir qavatli: yassi, kubsimon, ustunsimon, koʻp qatorli kiprikli", "Однослойный: плоский, кубический, цилиндрический, псевдомногослойный"),
+                LocalizedText("Stratified: squamous (keratinized/non), cuboidal, columnar, transitional (urothelium)", "Koʻp qavatli: yassi (muguzlanuvchi/muguzlanmaydigan), kubsimon, ustunsimon, oʻtuvchi", "Многослойный: плоский (ороговевающий/неороговевающий), кубический, цилиндрический, переходный"),
+                LocalizedText("Glandular: exocrine (merocrine, apocrine, holocrine) & endocrine", "Bezli: ekzokrin (merokrin, apokrin, golokrin) va endokrin", "Железистый: экзокринный (мерокринный, апокринный, голокринный) и эндокринный")
             ),
             characteristics = listOf(
-                LocalizedText("Tightly packed cells with negligible extracellular matrix", "Minimal hujayralararo matritsali zich joylashgan hujayralar"),
-                LocalizedText("Distinct apical, lateral, and basal membrane domains", "Aniq apikal, lateral va bazal membrana qismlari"),
-                LocalizedText("Avascular; nourished by capillaries in the lamina propria", "Qon tomirsiz; xususiy plastinka kapillyarlari orqali oziqlanadi"),
-                LocalizedText("High regenerative capacity driven by basal stem cells", "Bazal ildiz hujayralar hisobiga yuqori regeneratsiya qobiliyati")
+                LocalizedText("Avascular — nourished by diffusion across basement membrane from lamina propria.", "Qon tomirsiz — bazal membrana orqali diffuziya bilan oziqlanadi.", "Лишён сосудов — питается диффузно через базальную мембрану."),
+                LocalizedText("Strong apical-basal polarity maintained by tight junctions (zonula occludens).", "Zich birikmalar taʼminlaydigan apikal-bazal qutblanish.", "Чёткая апико-базальная полярность благодаря плотным контактам."),
+                LocalizedText("High mitotic renewal from basal stem cells.", "Bazal oʻzak hujayralardan tez yangilanish.", "Высокая регенерация за счёт базальных стволовых клеток.")
             ),
             mainCellTypes = listOf(
-                LocalizedText("Absorptive enterocytes with actin-core microvilli", "Aktin oʻzakli mikrovorsinkalarga ega soʻruvchi enterotsitlar"),
-                LocalizedText("Goblet cells synthesizing protective mucin glycoproteins", "Himoya mutsin glikoproteinlarini sintezlovchi qadahsimon hujayralar"),
-                LocalizedText("Ciliated respiratory cells moving surface mucus", "Shilliqni harakatlantiruvchi kiprikli nafas yoʻli hujayralari")
+                LocalizedText("Enterocytes / absorptive columnar cells", "Enterotsitlar (soʻruvchi hujayralar)", "Энтероциты (всасывающие клетки)"),
+                LocalizedText("Goblet cells (unicellular mucin glands)", "Qadahsimon hujayralar", "Бокаловидные клетки"),
+                LocalizedText("Ciliated pseudostratified & umbrella (urothelial) cells", "Kiprikli va soyabonsimon (uroteliy) hujayralar", "Реснитчатые и зонтичные клетки уротелия")
             ),
             importantStructures = listOf(
-                LocalizedText("Basement membrane (basal lamina + reticular lamina)", "Bazal membrana (bazal lamina + retikular lamina)"),
-                LocalizedText("Tight junctions (zonula occludens) sealing paracellular gaps", "Zich tutashmalar (zonula occludens)"),
-                LocalizedText("Microvilli, stereocilia, and motile cilia (9+2 axoneme)", "Mikrovorsinkalar, stereotsiliyalar va harakatchan kipriklar")
+                LocalizedText("Apical specializations: microvilli (actin), cilia (9+2 microtubules), stereocilia", "Apikal tuzilmalar: mikrovorsinka, kiprik, stereotsiliya", "Апикальные структуры: микроворсинки, реснички (9+2), стереоцилии"),
+                LocalizedText("Junctions: tight, adherens, desmosomes, gap junctions, hemidesmosomes", "Birikmalar: zich, tutashtiruvchi, desmosoma, tirqishli, yarimdesmosoma", "Контакты: плотные, адгезивные, десмосомы, щелевые, полудесмосомы"),
+                LocalizedText("Basement membrane (basal lamina + reticular lamina)", "Bazal membrana (bazal va retikulyar plastinka)", "Базальная мембрана (базальная и ретикулярная пластинки)")
             ),
             functions = listOf(
-                LocalizedText("Physical, chemical, and microbial barrier protection", "Mexanik, kimyoviy va mikroblardan himoya toʻsigʻi"),
-                LocalizedText("Selective nutrient absorption and ion transport", "Tanlab soʻrish va ion tashish"),
-                LocalizedText("Secretion of mucus, enzymes, and hormones", "Shilliq, fermentlar va gormonlar sekretsiyasi"),
-                LocalizedText("Gas diffusion across thin squamous interfaces", "Yupqa yassi qatlamlar orqali gaz almashinuvi")
+                LocalizedText("Barrier protection, selective absorption, transcellular transport, and secretion.", "Himoya, tanlab soʻrilish, tashish va sekretsiya.", "Защита, избирательное всасывание, транспорт и секреция."),
+                LocalizedText("Sensory reception (neuroepithelium) and mucociliary clearance.", "Sezgi qabul qilish va mukotsiliar tozalash.", "Сенсорное восприятие и мукоцилиарный клиренс.")
             ),
             identificationTips = listOf(
-                LocalizedText("Always locate a free lumen or surface edge first.", "Avvalo erkin boʻshliq (lyumen) yoki tashqi sirt chegarasini toping."),
-                LocalizedText("Count cell layers reaching the basement membrane, not nuclear rows.", "Yadro qatorlarini emas, bazal membranaga yetib boruvchi hujayra qavatlarini sanang."),
-                LocalizedText("Look at the shape of the most superficial cell layer to name stratified types.", "Koʻp qavatli epiteliyni nomlash uchun eng ustki hujayra shaklini koʻring.")
+                LocalizedText("Classify stratified epithelia by the shape of the most superficial apical layer.", "Koʻp qavatli epiteliyni eng ustki qavat shakliga qarab aniqlang.", "Многослойный эпителий классифицируют по форме поверхностного слоя."),
+                LocalizedText("Pseudostratified cells ALL touch the basement membrane despite staggered nuclei.", "Koʻp qatorli epiteliyning barcha hujayralari bazal membranaga tegadi.", "В псевдомногослойном эпителии все клетки касаются базальной мембраны.")
+            ),
+            examFacts = listOf(
+                LocalizedText("Kartagener syndrome disrupts axonemal dynein arms causing immotile cilia.", "Kartagener sindromida dinein yetishmasligi kipriklarni falajlaydi.", "Синдром Картагенера нарушает динеиновые ручки ресничек."),
+                LocalizedText("Pemphigus vulgaris targets desmoglein-3 (desmosomes), causing intraepidermal blisters.", "Pemfigus vulgaris desmoglein-3 ni zararlaydi.", "Вульгарная пузырчатка поражает десмоглеин-3 десмосом.")
+            ),
+            hierarchy = HierarchyBreakdown(
+                LocalizedText("Simple columnar epithelium", "Bir qavatli ustunsimon epiteliy", "Однослойный цилиндрический эпителий"),
+                LocalizedText("Enterocyte & goblet cell", "Enterotsit va qadahsimon hujayra", "Энтероцит и бокаловидная клетка"),
+                LocalizedText("Basement membrane", "Bazal membrana", "Базальная мембрана"),
+                LocalizedText("Microvillous brush border", "Choʻtkasimon hoshiya", "Щёточная каёмка"),
+                LocalizedText("Small intestine mucosa", "Ingichka ichak shilliq qavati", "Слизистая тонкой кишки")
             ),
             quickCheck = QuickCheckQuestion(
-                prompt = LocalizedText(
-                    "Which epithelial specialization directly expands the absorptive surface area of intestinal enterocytes?",
-                    "Qaysi epitelial tuzilma ichak enterotsitlarining soʻrilish yuzasini bevosita oshiradi?"
+                LocalizedText("Which junction forms an impermeable seal preventing paracellular leakage?", "Qaysi birikma hujayralararo sizib oʻtishni toʻsadi?", "Какой контакт предотвращает межклеточную утечку?"),
+                listOf(
+                    LocalizedText("Tight junction (zonula occludens)", "Zich birikma (zonula occludens)", "Плотный контакт (zonula occludens)"),
+                    LocalizedText("Gap junction", "Tirqishli birikma", "Щелевой контакт"),
+                    LocalizedText("Hemidesmosome", "Yarimdesmosoma", "Полудесмосома"),
+                    LocalizedText("Desmosome", "Desmosoma", "Десмосома")
                 ),
-                options = listOf(
-                    LocalizedText("Motile cilia", "Harakatchan kipriklar"),
-                    LocalizedText("Microvilli (brush border)", "Mikrovorsinkalar (choʻtkasimon hoshiya)"),
-                    LocalizedText("Hemidesmosomes", "Gemidesmosomalar"),
-                    LocalizedText("Intercalated discs", "Kiritma disklar")
-                ),
-                correctIndex = 1,
-                explanation = LocalizedText(
-                    "Microvilli are short, actin-supported apical projections visible as the brush border that dramatically enlarge absorptive membrane area.",
-                    "Mikrovorsinkalar — aktin bilan mustahkamlangan qisqa apikal oʻsimtalar boʻlib, choʻtkasimon hoshiya sifatida koʻrinadi va soʻrilish yuzasini keskin oshiradi."
-                )
+                0,
+                LocalizedText("Claudin and occludin strands create the apical paracellular barrier.", "Klaudin va okklyudin tolalari apikal toʻsiqni hosil qiladi.", "Нити клаудинов и окклюдина формируют непроницаемый барьер.")
             )
         ),
         TopicDetail(
             category = HistologyCategory.CONNECTIVE,
             primarySpecimenId = "spec_connective",
             introduction = LocalizedText(
-                "Connective tissue provides structural, metabolic, and immune support throughout the body. Unlike epithelium, it consists primarily of abundant extracellular matrix containing protein fibers and hydrated ground substance secreted by resident cells.",
-                "Biriktiruvchi toʻqima organizmda tayanch, metabolik va immun vazifalarni bajaradi. Epiteliyadan farqli ravishda, u asosan rezident hujayralar ajratgan oqsil tolalari va gidratlangan asosiy moddadan iborat moʻl matritsaga ega."
-            ),
-            hierarchy = HierarchyBreakdown(
-                tissue = LocalizedText("Connective tissue proper (loose or dense)", "Xususiy biriktiruvchi toʻqima (gʻovak yoki zich)"),
-                cell = LocalizedText("Fibroblast, macrophage, mast cell, plasma cell", "Fibroblast, makrofag, semiz hujayra, plazmotsit"),
-                matrix = LocalizedText("Type I/III collagen, elastin, proteoglycan ground substance", "I/III tip kollagen, elastin, proteoglikan asosiy modda"),
-                structure = LocalizedText("Collagen fiber bundles, elastic networks, basement stroma", "Kollagen tutamlari, elastik toʻr, stroma"),
-                organ = LocalizedText("Dermis, tendons, ligaments, lamina propria", "Derma, paylar, boylamlar, xususiy plastinka")
+                "Connective tissue provides structural, metabolic, and immune support via sparse cells dispersed inside abundant extracellular matrix (fibers + ground substance).",
+                "Biriktiruvchi toʻqima moʻl hujayralararo matritsa (tolalar va asosiy modda) ichidagi hujayralar orqali tayanch, oziqlanish va himoyani taʼminlaydi.",
+                "Соединительная ткань обеспечивает опору, питание и защиту за счёт клеток в обильном внеклеточном матриксе."
             ),
             classification = listOf(
-                LocalizedText("Loose areolar tissue — flexible packing and vascular stroma", "Gʻovak tolali toʻqima — egiluvchan tayanch va tomir stromasi"),
-                LocalizedText("Adipose tissue — lipid energy storage and insulation", "Yogʻ toʻqimasi — energiya zaxirasi va termoizolyatsiya"),
-                LocalizedText("Reticular tissue — meshwork supporting lymph nodes and spleen", "Retikular toʻqima — limfa tugunlari va taloq karkasi"),
-                LocalizedText("Dense irregular (dermis) — multidirectional tensile strength", "Zich shakllanmagan (derma) — koʻp yoʻnalishli mustahkamlik"),
-                LocalizedText("Dense regular (tendons) — parallel uniaxial force resistance", "Zich shakllangan (paylar) — bir yoʻnalishli choʻzilishga chidamlilik")
+                LocalizedText("Loose (areolar), Dense regular (tendons/ligaments), Dense irregular (dermis)", "Gʻovak, zich tartibli (pay/bogʻlam), zich tartibsiz (derma)", "Рыхлая, плотная оформленная (сухожилия), плотная неоформленная (дерма)"),
+                LocalizedText("Elastic tissue (ligamentum flavum), Reticular tissue (lymphoid stroma)", "Elastik va retikulyar toʻqima", "Эластическая и ретикулярная ткани"),
+                LocalizedText("Adipose: white (unilocular) & brown (multilocular thermogenic)", "Yogʻ toʻqimasi: oq va qoʻngʻir", "Жировая: белая (однокапельная) и бурая (многокапельная)")
             ),
             characteristics = listOf(
-                LocalizedText("Extracellular matrix volume exceeds cell volume", "Hujayralararo matritsa hajmi hujayralar hajmidan katta"),
-                LocalizedText("Generally well vascularized (except tendons and cartilage)", "Odatda qon tomirlarga boy (pay va togʻaydan tashqari)"),
-                LocalizedText("Derived mainly from embryonic mesenchyme", "Asosan embrional mezenximadan rivojlanadi")
+                LocalizedText("Dominated by ECM rather than tightly packed cells.", "Zich hujayralardan koʻra matritsa ustunlik qiladi.", "Преобладает внеклеточный матрикс над клетками."),
+                LocalizedText("Richly vascularized (except cartilage) and innervated.", "Qon tomirlarga boy (togʻaydan tashqari).", "Хорошо васкуляризирована (кроме хряща).")
             ),
             mainCellTypes = listOf(
-                LocalizedText("Fibroblasts synthesizing collagen, elastin, and ground substance", "Kollagen, elastin va asosiy modda sintezlovchi fibroblastlar"),
-                LocalizedText("Macrophages performing phagocytosis and antigen presentation", "Fagotsitoz va antigen taqdimotini bajaruvchi makrofaglar"),
-                LocalizedText("Mast cells releasing histamine during allergic reactions", "Allergik reaksiyalarda gistamin ajratuvchi semiz hujayralar"),
-                LocalizedText("Plasma cells secreting circulating antibodies (Ig)", "Antitanalar (Ig) ishlab chiqaruvchi plazmotsitlar")
+                LocalizedText("Fibroblasts / myofibroblasts (ECM synthesis & wound contraction)", "Fibroblastlar / miofibroblastlar", "Фибробласты / миофибробласты"),
+                LocalizedText("Macrophages (phagocytosis), Mast cells (histamine/heparin)", "Makrofaglar, semiz hujayralar", "Макрофаги, тучные клетки"),
+                LocalizedText("Plasma cells (clock-face nucleus, antibodies) & Adipocytes", "Plazmatik hujayralar va adipotsitlar", "Плазматические клетки и адипоциты")
             ),
             importantStructures = listOf(
-                LocalizedText("Type I collagen — thick pink wavy bundles resisting tension", "I tip kollagen — choʻzilishga chidamli qalin pushti toʻlqinsimon tutamlar"),
-                LocalizedText("Elastic fibers — branching threads conferring recoil", "Elastik tolalar — qaytuvchanlik beruvchi tarmoqlangan tolalar"),
-                LocalizedText("Reticular fibers (type III) — delicate silver-staining mesh", "Retikular tolalar (III tip) — kumush tuzlari bilan boʻyaluvchi nozik toʻr")
+                LocalizedText("Collagen types I, II, III (reticular), IV (basal lamina)", "Kollagen I, II, III, IV turlari", "Коллаген I, II, III и IV типов"),
+                LocalizedText("Elastic fibers (elastin + fibrillin-1)", "Elastik tolalar", "Эластические волокна (эластин + фибриллин-1)"),
+                LocalizedText("Glycosaminoglycans (hyaluronan) & proteoglycans", "Glikozaminoglikanlar va proteoglikanlar", "Гликозаминогликаны и протеогликаны")
             ),
             functions = listOf(
-                LocalizedText("Mechanical binding and architectural scaffolding", "Mexanik bogʻlash va tayanch karkas yaratish"),
-                LocalizedText("Medium for nutrient and waste diffusion from capillaries", "Kapillyarlardan ozuqa va chiqindi almashinuvi muhiti"),
-                LocalizedText("Host defense via resident and wandering immune cells", "Mahalliy va koʻchib yuruvchi immun hujayralar orqali himoya")
+                LocalizedText("Mechanical binding, nutrient diffusion, immune defense, and fat energy storage.", "Mexanik bogʻlash, diffuziya, immun himoya va energiya zaxirasi.", "Опора, диффузия, иммунная защита и запас энергии.")
             ),
             identificationTips = listOf(
-                LocalizedText("Look for eosinophilic wavy collagen ribbons separated by pale matrix.", "Och matritsa bilan ajratilgan toʻlqinsimon pushti kollagen tasmalariga qarang."),
-                LocalizedText("Distinguish dense regular (aligned parallel) from dense irregular (interlacing angles).", "Zich shakllangan (parallel) va shakllanmagan (turli burchak ostida) toʻqimani ajrating.")
+                LocalizedText("Dense regular shows parallel wavy collagen with flattened tenocyte nuclei.", "Zich tartiblida parallel kollagen va yassi yadrolar koʻrinadi.", "В плотной оформленной ткани пучки параллельны."),
+                LocalizedText("Mast cell granules stain purple (metachromasia) with toluidine blue.", "Semiz hujayra toluidin koʻk bilan metaxromatik binafsha boʻyaladi.", "Гранулы тучных клеток метахроматичны при окраске толуидиновым синим.")
+            ),
+            examFacts = listOf(
+                LocalizedText("Marfan syndrome results from FBN1 (fibrillin-1) mutations affecting elastic fibers.", "Marfan sindromi FBN1 gen mutatsiyasidan kelib chiqadi.", "Синдром Марфана вызван мутацией гена фибриллина-1 (FBN1)."),
+                LocalizedText("Vitamin C deficiency impairs prolyl/lysyl hydroxylase, causing weak collagen (scurvy).", "C vitamini yetishmovchiligi kollagen gidroksillanishini buzadi (singa).", "Дефицит витамина C нарушает гидроксилирование коллагена (цинга).")
+            ),
+            hierarchy = HierarchyBreakdown(
+                LocalizedText("Loose areolar tissue", "Gʻovak biriktiruvchi toʻqima", "Рыхлая соединительная ткань"),
+                LocalizedText("Fibroblast & mast cell", "Fibroblast va semiz hujayra", "Фибробласт и тучная клетка"),
+                LocalizedText("Collagen/elastin & GAG gel", "Kollagen/elastin va GAG", "Коллаген, эластин и ГАГ"),
+                LocalizedText("Collagen fiber bundle", "Kollagen tolalar tutami", "Пучок коллагена"),
+                LocalizedText("Dermis / lamina propria", "Derma / xususiy plastinka", "Дерма / собственная пластинка")
             ),
             quickCheck = QuickCheckQuestion(
-                prompt = LocalizedText(
-                    "Which resident cell is primarily responsible for synthesizing collagen fibers and proteoglycans?",
-                    "Kollagen tolalari va proteoglikanlarni sintezlash uchun qaysi hujayra asosiy javobgar?"
+                LocalizedText("Which collagen type forms delicate silver-staining reticular networks in lymph nodes?", "Qaysi kollagen turi limfa tugunida kumushlanuvchi retikulyar toʻr hosil qiladi?", "Какой тип коллагена образует ретикулярную сеть лимфоузлов?"),
+                listOf(
+                    LocalizedText("Type III collagen", "III tur kollagen", "Коллаген III типа"),
+                    LocalizedText("Type I collagen", "I tur kollagen", "Коллаген I типа"),
+                    LocalizedText("Type II collagen", "II tur kollagen", "Коллаген II типа"),
+                    LocalizedText("Type IV collagen", "IV tur kollagen", "Коллаген IV типа")
                 ),
-                options = listOf(
-                    LocalizedText("Mast cell", "Semiz hujayra"),
-                    LocalizedText("Fibroblast", "Fibroblast"),
-                    LocalizedText("Erythrocyte", "Eritrotsit"),
-                    LocalizedText("Oligodendrocyte", "Oligodendrotsit")
-                ),
-                correctIndex = 1,
-                explanation = LocalizedText(
-                    "Fibroblasts are the principal synthetic cells of connective tissue proper, producing procollagen, elastin, and ground substance components.",
-                    "Fibroblastlar — xususiy biriktiruvchi toʻqimaning asosiy sintetik hujayralari boʻlib, kollagen, elastin va asosiy moddani ishlab chiqaradi."
-                )
+                0,
+                LocalizedText("Reticular fibers are thin type III collagen fibrils supporting soft lymphoid/hematopoietic organs.", "Retikulyar tolalar III tur kollagendan tuzilgan.", "Ретикулярные волокна состоят из коллагена III типа.")
             )
         ),
         TopicDetail(
             category = HistologyCategory.CARTILAGE_BONE,
             primarySpecimenId = "spec_cartilage",
             introduction = LocalizedText(
-                "Cartilage and bone are specialized supportive connective tissues built to resist mechanical compression and tension. Cartilage features a flexible hydrated avascular matrix, whereas bone is mineralized with hydroxyapatite and actively remodeled.",
-                "Togʻay va suyak mexanik bosim hamda choʻzilishga chidamli ixtisoslashgan tayanch biriktiruvchi toʻqimalardir. Togʻay qon tomirsiz egiluvchan matritsaga ega, suyak esa gidroksiapatit bilan minerallashgan va doimiy qayta quriladi."
-            ),
-            hierarchy = HierarchyBreakdown(
-                tissue = LocalizedText("Cartilage (avascular) & osseous tissue (mineralized)", "Togʻay (tomirsiz) va suyak toʻqimasi (minerallashgan)"),
-                cell = LocalizedText("Chondrocyte, chondroblast; osteoblast, osteocyte, osteoclast", "Xondrotsit, xondroblast; osteoblast, osteotsit, osteoklast"),
-                matrix = LocalizedText("Type II collagen + aggrecan (cartilage); hydroxyapatite (bone)", "II tip kollagen + aggrekan; gidroksiapatit"),
-                structure = LocalizedText("Lacunae, isogenous groups, perichondrium; osteon (Haversian system)", "Lakunalar, izogen guruhlar, perixondriy; osteon"),
-                organ = LocalizedText("Tracheal rings, articular surfaces, long bones", "Traxeya halqalari, boʻgʻim yuzalari, naysimon suyaklar")
+                "Cartilage and bone are specialized skeletal connective tissues engineered to absorb compression, transmit loads, and protect vital organs.",
+                "Togʻay va suyak toʻqimalari siqilishni yutuvchi, yuk koʻtaruvchi va ichki aʼzolarni himoyalovchi ixtisoslashgan skelet toʻqimalaridir.",
+                "Хрящ и кость — специализированные скелетные ткани, выдерживающие сжатие и механические нагрузки."
             ),
             classification = listOf(
-                LocalizedText("Hyaline cartilage — trachea, nasal septum, articular joints", "Gialin togʻay — traxeya, burun toʻsigʻi, boʻgʻim yuzalari"),
-                LocalizedText("Elastic cartilage — auricle of ear, epiglottis", "Elastik togʻay — quloq suprasi, epiglottis"),
-                LocalizedText("Fibrocartilage — intervertebral discs, pubic symphysis", "Tolali togʻay — umurtqalararo disklar, qov simfizi"),
-                LocalizedText("Compact (cortical) & spongy (trabecular) bone", "Zich (kortikal) va gʻovak (trabekular) suyak")
+                LocalizedText("Cartilage: hyaline (type II), elastic (ear/epiglottis), fibrocartilage (IV disc, no perichondrium)", "Togʻay: gialin, elastik, tolali (perixondriysiz)", "Хрящ: гиалиновый, эластический, волокнистый (без надхрящницы)"),
+                LocalizedText("Bone: woven (immature) vs lamellar (compact osteon & spongy trabecular)", "Suyak: toʻrsimon (yosh) va plastinkali (zich osteon, gʻovak)", "Кость: грубоволокнистая и пластинчатая (компактная/губчатая)"),
+                LocalizedText("Ossification: intramembranous (flat skull) vs endochondral (long bones)", "Ossifikatsiya: toʻgʻridan-toʻgʻri va endoxondral", "Остеогенез: перепончатый (десмальный) и энхондральный")
             ),
             characteristics = listOf(
-                LocalizedText("Cartilage lacks blood vessels and nerves; heals slowly", "Togʻayda qon tomir va nervlar yoʻq; sekin bitadi"),
-                LocalizedText("Basophilic territorial halos surround cartilage lacunae", "Togʻay lakunalarini bazofil territorial halqa oʻrab turadi"),
-                LocalizedText("Bone contains osteons with concentric lamellae and central canal", "Suyak konsentrik plastinkali va markaziy kanalli osteonlardan iborat")
+                LocalizedText("Cartilage is avascular and grows appositionally (perichondrium) and interstitially (isogenous groups).", "Togʻay tomirsiz, appozitsion va interstitsial oʻsadi.", "Хрящ лишён сосудов и растёт аппозиционно и интерстициально."),
+                LocalizedText("Bone is vascular, hydroxyapatite-mineralized, and remodeled continuously by BMUs.", "Suyak tomirli, gidroksiapatitli va doim qayta quriladi.", "Кость васкуляризирована, минерализована гидроксиапатитом и ремоделируется.")
             ),
             mainCellTypes = listOf(
-                LocalizedText("Chondroblasts / chondrocytes occupying lacunae", "Lakunalar ichidagi xondroblast / xondrotsitlar"),
-                LocalizedText("Osteoblasts depositing unmineralized osteoid", "Minerallashmagan osteoid hosil qiluvchi osteoblastlar"),
-                LocalizedText("Osteoclasts — multinucleated bone-resorbing cells", "Koʻp yadroli suyak yemiruvchi osteoklastlar")
+                LocalizedText("Chondroblasts / Chondrocytes (cartilage matrix)", "Xondroblast va xondrotsitlar", "Хондробласты и хондроциты"),
+                LocalizedText("Osteoblasts (osteoid synthesis), Osteocytes (mechanosensing in lacunae)", "Osteoblast va osteotsitlar", "Остеобласты и остеоциты"),
+                LocalizedText("Osteoclasts (multinucleated macrophage-derived bone resorbers)", "Osteoklastlar (koʻp yadroli)", "Остеокласты (многоядерные резорбенты)")
             ),
             importantStructures = listOf(
-                LocalizedText("Perichondrium providing appositional growth and nutrition", "Appozitsion oʻsish va oziqlanishni beruvchi perixondriy"),
-                LocalizedText("Isogenous groups formed by interstitial mitosis", "Interstitsial boʻlinishdan hosil boʻlgan izogen guruhlar"),
-                LocalizedText("Canaliculi linking osteocytes to Haversian blood vessels", "Osteotsitlarni Gavers tomirlariga ulovchi kanalchalar")
+                LocalizedText("Haversian (central) & Volkmann (perforating) canals", "Gavers va Volkman kanallari", "Гаверсовы и фолькмановские каналы"),
+                LocalizedText("Canaliculi linking osteocytes via gap junctions", "Osteotsitlarni bogʻlovchi kanalchalar", "Канальцы с щелевыми контактами между остеоцитами"),
+                LocalizedText("Epiphyseal growth plate zones (reserve → proliferative → hypertrophic → calcified → ossification)", "Epifizar oʻsish plastinkasi zonalari", "Зоны эпифизарной пластинки роста")
             ),
             functions = listOf(
-                LocalizedText("Low-friction gliding across synovial joint surfaces", "Boʻgʻim yuzalarida ishqalanishsiz sirpanish"),
-                LocalizedText("Structural air-passage patency in trachea and bronchi", "Traxeya va bronxlar boʻshligʻini ochiq saqlash"),
-                LocalizedText("Calcium/phosphate homeostasis and mechanical leverage", "Kalsiy/fosfat gomeostazi va mexanik tayanch")
+                LocalizedText("Low-friction joints, airway patency, structural levers, calcium homeostasis, and marrow housing.", "Boʻgʻim silliqligi, tayanch, kalsiy almashinuvi va ilik himoyasi.", "Скольжение суставов, опора, обмен кальция и защита костного мозга.")
             ),
             identificationTips = listOf(
-                LocalizedText("Glassy blue-lavender matrix with paired lacunae points to hyaline cartilage.", "Juft lakunali shishasimon havorang-binafsha matritsa gialin togʻayni bildiradi."),
-                LocalizedText("Note absence of perichondrium specifically on articular cartilage and fibrocartilage.", "Boʻgʻim togʻayi va tolali togʻayda perixondriy boʻlmasligini eslab qoling.")
+                LocalizedText("Look for glassy blue-purple matrix and lacunae → hyaline cartilage.", "Shishasimon koʻk-binafsha matritsa va lakunalar — gialin togʻay.", "Стекловидный сине-фиолетовый матрикс — гиалиновый хрящ."),
+                LocalizedText("Look for bullseye concentric rings → compact bone osteon.", "Konsentrik halqalar — zich suyak osteoni.", "Концентрические кольца — остеон компактной кости.")
+            ),
+            examFacts = listOf(
+                LocalizedText("Fibrocartilage lacks perichondrium and combines type I + II collagen.", "Tolali togʻayda perixondriy yoʻq, I+II kollagen bor.", "Волокнистый хрящ не имеет надхрящницы и содержит коллаген I и II."),
+                LocalizedText("PTH stimulates osteoblasts to express RANKL, activating osteoclasts.", "Paratgormon osteoblast orqali RANKL ishlab osteoklastni faollashtiradi.", "Паратгормон через RANKL остеобластов активирует остеокласты.")
+            ),
+            hierarchy = HierarchyBreakdown(
+                LocalizedText("Compact lamellar bone", "Zich plastinkali suyak", "Компактная кость"),
+                LocalizedText("Osteocyte", "Osteotsit", "Остеоцит"),
+                LocalizedText("Mineralized type I osteoid", "Minerallashgan I tur osteoid", "Минерализованный остеоид"),
+                LocalizedText("Osteon (Haversian system)", "Osteon (Gavers tizimi)", "Остеон (гаверсова система)"),
+                LocalizedText("Femoral diaphysis", "Son suyagi diafizi", "Диафиз бедренной кости")
             ),
             quickCheck = QuickCheckQuestion(
-                prompt = LocalizedText(
-                    "What is the name of a cluster of 2–4 chondrocytes derived from a single parent cell inside hyaline cartilage?",
-                    "Gialin togʻayda bitta ona hujayradan boʻlinish natijasida hosil boʻlgan 2–4 ta xondrotsit toʻplami nima deyiladi?"
+                LocalizedText("Which bone cell is multinucleated and occupies Howship's lacunae?", "Qaysi suyak hujayrasi koʻp yadroli va Xauship lakunasida joylashadi?", "Какая клетка кости многоядерна и лежит в лакунах Хаушипа?"),
+                listOf(
+                    LocalizedText("Osteoclast", "Osteoklast", "Остеокласт"),
+                    LocalizedText("Osteoblast", "Osteoblast", "Остеобласт"),
+                    LocalizedText("Osteocyte", "Osteotsit", "Остеоцит"),
+                    LocalizedText("Chondroblast", "Xondroblast", "Хондробласт")
                 ),
-                options = listOf(
-                    LocalizedText("Osteon", "Osteon"),
-                    LocalizedText("Isogenous group", "Izogen guruh"),
-                    LocalizedText("Syncytium", "Sinsitiy"),
-                    LocalizedText("Zonula occludens", "Zonula occludens")
-                ),
-                correctIndex = 1,
-                explanation = LocalizedText(
-                    "Isogenous groups arise by interstitial mitotic division of chondrocytes within a viscous matrix before cells slowly separate.",
-                    "Izogen guruhlar xondrotsitlarning quyuq matritsa ichida interstitsial mitoz orqali boʻlinishidan hosil boʻladi."
-                )
+                0,
+                LocalizedText("Osteoclasts arise from fused monocyte precursors and acidify the ruffled border to resorb bone.", "Osteoklastlar monotsitlardan hosil boʻlib suyakni rezorbsiya qiladi.", "Остеокласты образуются из моноцитов и резорбируют кость.")
             )
         ),
         TopicDetail(
             category = HistologyCategory.BLOOD,
             primarySpecimenId = "spec_blood",
             introduction = LocalizedText(
-                "Blood is a specialized fluid connective tissue composed of formed elements (erythrocytes, leukocytes, and platelets) suspended within a liquid extracellular matrix called plasma.",
-                "Qon — plazma deb ataluvchi suyuq hujayralararo matritsada muallaq joylashgan shaklli elementlardan (eritrotsitlar, leykotsitlar va trombotsitlar) iborat maxsus suyuq biriktiruvchi toʻqima."
-            ),
-            hierarchy = HierarchyBreakdown(
-                tissue = LocalizedText("Fluid connective tissue (circulating vascular tissue)", "Suyuq biriktiruvchi toʻqima"),
-                cell = LocalizedText("Erythrocyte, neutrophil, lymphocyte, monocyte, eosinophil, basophil", "Eritrotsit, neytrofil, limfotsit, monotsit, eozinofil, bazofil"),
-                matrix = LocalizedText("Plasma (water, albumin, globulins, fibrinogen, ions)", "Plazma (suv, albumin, globulin, fibrinogen, ionlar)"),
-                structure = LocalizedText("Platelets (megakaryocyte fragments), biconcave RBC disc", "Trombotsitlar, ikki botiq eritrotsit diski"),
-                organ = LocalizedText("Vascular system & bone marrow (hematopoietic organ)", "Qon tomir tizimi va suyak koʻmigi")
+                "Blood is a specialized fluid connective tissue comprising formed elements suspended in plasma, continuously renewed by bone marrow hematopoiesis.",
+                "Qon — plazmada erigan shaklli elementlardan iborat suyuq biriktiruvchi toʻqima boʻlib, suyak iligida doim yangilanadi.",
+                "Кровь — жидкая соединительная ткань из плазмы и форменных элементов, постоянно обновляемая в костном мозге."
             ),
             classification = listOf(
-                LocalizedText("Erythrocytes (~45% blood volume) — gas transport", "Eritrotsitlar (qon hajmining ~45%) — gaz tashish"),
-                LocalizedText("Granulocytes: neutrophils, eosinophils, basophils", "Granulotsitlar: neytrofil, eozinofil, bazofil"),
-                LocalizedText("Agranulocytes: lymphocytes, monocytes", "Agranulotsitlar: limfotsit, monotsit"),
-                LocalizedText("Platelets (thrombocytes) — coagulation & plug formation", "Trombotsitlar — qon ivishi va tromb hosil qilish")
+                LocalizedText("Erythrocytes (RBCs, ~7.5 µm histological ruler)", "Eritrotsitlar (~7.5 mkm oʻlchov birligi)", "Эритроциты (~7.5 мкм эталон)"),
+                LocalizedText("Granulocytes: Neutrophils, Eosinophils, Basophils", "Granulotsitlar: neytrofil, eozinofil, bazofil", "Гранулоциты: нейтрофилы, эозинофилы, базофилы"),
+                LocalizedText("Agranulocytes: Lymphocytes, Monocytes; plus Platelets", "Agranulotsitlar: limfotsit, monotsit; trombotsitlar", "Агранулоциты: лимфоциты, моноциты; тромбоциты")
             ),
             characteristics = listOf(
-                LocalizedText("Erythrocytes are ~7.5 µm wide and lack nuclei in mammals", "Eritrotsitlar ~7,5 mkm va sutemizuvchilarda yadrosizdir"),
-                LocalizedText("Neutrophils show 3–5 dark nuclear lobes connected by thin strands", "Neytrofillarda ingichka koʻprikli 3–5 yadro boʻlagi bor"),
-                LocalizedText("Small lymphocytes have a round dark nucleus filling ~90% of the cell", "Kichik limfotsit yadrosi hujayraning ~90% qismini egallaydi")
+                LocalizedText("Leukocyte mnemonic (most to least): Never Let Monkeys Eat Bananas (N-L-M-E-B).", "Leykotsit kamayish tartibi: Neytrofil > Limfotsit > Monotsit > Eozinofil > Bazofil.", "Порядок лейкоцитов: Нейтрофилы > Лимфоциты > Моноциты > Эозинофилы > Базофилы."),
+                LocalizedText("Wright–Giemsa highlights nuclear chromatin, acidic pink eosinophil granules, and basic purple basophil granules.", "Rayt–Gimza boʻyash yadro va granulalarni aniq koʻrsatadi.", "Окраска по Райту–Гимзе выявляет гранулы и ядра.")
             ),
             mainCellTypes = listOf(
-                LocalizedText("Neutrophils (60–70% of WBCs): acute bacterial phagocytosis", "Neytrofillar (60–70%): oʻtkir bakterial fagotsitoz"),
-                LocalizedText("Lymphocytes (20–30%): B-cell and T-cell adaptive immunity", "Limfotsitlar (20–30%): B va T hujayra immuniteti"),
-                LocalizedText("Monocytes (3–8%): differentiate into tissue macrophages", "Monotsitlar (3–8%): toʻqima makrofaglariga aylanadi"),
-                LocalizedText("Eosinophils (2–4%): parasitic defense and allergy modulation", "Eozinofillar (2–4%): parazitga qarshi va allergik javob")
+                LocalizedText("Neutrophil (3–5 lobes, bacterial phagocytosis)", "Neytrofil (3–5 boʻlak, bakteriya fagositozi)", "Нейтрофил (3–5 сегментов, фагоцитоз)"),
+                LocalizedText("Eosinophil (bilobed, bright red granules, parasites/allergy)", "Eozinofil (ikki boʻlak, yorqin qizil granulalar)", "Эозинофил (2 доли, яркие красные гранулы)"),
+                LocalizedText("Basophil (S-shaped obscured nucleus, histamine)", "Bazofil (toʻq binafsha granulalar, gistamin)", "Базофил (тёмные гранулы гистамина)"),
+                LocalizedText("Lymphocyte (round dense nucleus) & Monocyte (kidney-shaped nucleus)", "Limfotsit va monotsit", "Лимфоцит и моноцит (бобовидное ядро)")
             ),
             importantStructures = listOf(
-                LocalizedText("Central pallor of erythrocytes indicating biconcave profile", "Eritrotsitning ikki botiq shaklini koʻrsatuvchi markaziy oqarish"),
-                LocalizedText("Azurophilic and specific leukocyte cytoplasmic granules", "Leykotsitlarning azurofil va maxsus donachalari"),
-                LocalizedText("Platelet alpha and dense granules triggering clotting", "Qon ivishini boshlovchi trombotsit donachalari")
+                LocalizedText("Red bone marrow sinusoids & megakaryocytes", "Qizil suyak iligi sinusoidlari va megakariotsitlar", "Синусоиды красного костного мозга и мегакариоциты"),
+                LocalizedText("Platelet alpha and dense granules", "Trombotsit alfa va zich granulalari", "Альфа- и плотные гранулы тромбоцитов")
             ),
             functions = listOf(
-                LocalizedText("Oxygen and carbon dioxide transport across lungs and tissues", "Oʻpka va toʻqimalar oʻrtasida O₂ va CO₂ tashish"),
-                LocalizedText("Innate and adaptive immune surveillance", "Tugʻma va orttirilgan immun nazorat"),
-                LocalizedText("Hemostasis, thermoregulation, and acid-base buffering", "Gemostaz, termoregulyatsiya va kislota-ishqor muvozanati")
+                LocalizedText("Gas transport, innate/adaptive immunity, hemostasis, thermoregulation, and buffering.", "Gaz tashish, immunitet, gemostaz va bufer tizimi.", "Транспорт газов, иммунитет, гемостаз и буферная роль.")
             ),
             identificationTips = listOf(
-                LocalizedText("Always use adjacent RBC size (~7.5 µm) as your internal microscopic ruler.", "Eritrotsit oʻlchamini (~7,5 mkm) mikroskopik chizgʻich sifatida ishlating."),
-                LocalizedText("Count nuclear lobes: segmented (3–5) = neutrophil; bilobed with red granules = eosinophil.", "Yadro boʻlaklarini sanang: 3–5 boʻlakli — neytrofil; 2 boʻlakli qizil donali — eozinofil.")
+                LocalizedText("Use an RBC (~7.5 µm) as a built-in ruler on smears.", "Eritrotsit (~7.5 mkm) ni oʻlchagich sifatida ishlating.", "Используйте эритроцит (~7.5 мкм) как масштабную линейку."),
+                LocalizedText("Monocytes are the largest circulating WBCs (15–20 µm).", "Monotsitlar qondagi eng yirik leykotsitlardir.", "Моноциты — самые крупные лейкоциты крови (15–20 мкм).")
+            ),
+            examFacts = listOf(
+                LocalizedText("Left shift = increased band neutrophils in acute bacterial infection.", "Chapga siljish — oʻtkir infeksiyada tayoqchayadroli neytrofillar oshishi.", "Сдвиг влево — рост палочкоядерных нейтрофилов при инфекции."),
+                LocalizedText("Reticulocytes retain residual rRNA indicating active erythropoiesis.", "Retikulotsitlar faol eritropoez belgisidir.", "Ретикулоциты содержат остаточную рРНК и отражают эритропоэз.")
+            ),
+            hierarchy = HierarchyBreakdown(
+                LocalizedText("Fluid connective tissue (blood)", "Suyuq biriktiruvchi toʻqima (qon)", "Жидкая ткань (кровь)"),
+                LocalizedText("Erythrocyte / Neutrophil", "Eritrotsit / Neytrofil", "Эритроцит / Нейтрофил"),
+                LocalizedText("Plasma (water + albumin/fibrinogen)", "Plazma", "Плазма (белки, вода)"),
+                LocalizedText("Buffy coat & rouleaux", "Leykotsitar qatlam", "Лейкотромбоцитарный слой"),
+                LocalizedText("Vascular system & bone marrow", "Qon tomirlar va suyak iligi", "Сосудистое русло и костный мозг")
             ),
             quickCheck = QuickCheckQuestion(
-                prompt = LocalizedText(
-                    "Which leukocyte is normally the most abundant in a healthy adult peripheral blood smear?",
-                    "Sogʻlom katta yoshli odam qon surtmasida qaysi leykotsit eng koʻp uchraydi?"
+                LocalizedText("Which leukocyte typically shows a bilobed nucleus and bright red-orange specific granules?", "Qaysi leykotsit ikki boʻlakli yadro va yorqin qizil granulalarga ega?", "Какой лейкоцит имеет двудольное ядро и ярко-розовые гранулы?"),
+                listOf(
+                    LocalizedText("Eosinophil", "Eozinofil", "Эозинофил"),
+                    LocalizedText("Neutrophil", "Neytrofil", "Нейтрофил"),
+                    LocalizedText("Monocyte", "Monotsit", "Моноцит"),
+                    LocalizedText("Lymphocyte", "Limfotsit", "Лимфоцит")
                 ),
-                options = listOf(
-                    LocalizedText("Basophil", "Bazofil"),
-                    LocalizedText("Eosinophil", "Eozinofil"),
-                    LocalizedText("Neutrophil", "Neytrofil"),
-                    LocalizedText("Monocyte", "Monotsit")
-                ),
-                correctIndex = 2,
-                explanation = LocalizedText(
-                    "Neutrophils account for roughly 60–70% of circulating leukocytes in healthy adults and respond first to acute bacterial infection.",
-                    "Neytrofillar sogʻlom kattalarda barcha leykotsitlarning taxminan 60–70% ini tashkil qiladi va oʻtkir bakterial infeksiyaga birinchi boʻlib javob beradi."
-                )
+                0,
+                LocalizedText("Eosinophils combat helminth parasites and modulate allergic inflammation.", "Eozinofillar gelmint va allergik jarayonlarda qatnashadi.", "Эозинофилы борются с гельминтами и аллергией.")
             )
         )
     )

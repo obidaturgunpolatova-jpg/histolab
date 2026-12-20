@@ -7,149 +7,114 @@ import com.example.model.QuizQuestion
 
 object QuizBankPart1 {
     val questions: List<QuizQuestion> = listOf(
+        // GENERAL HISTOLOGY (5)
+        QuizQuestion("q_gh_1", HistologyCategory.GENERAL_HISTOLOGY, Difficulty.BEGINNER,
+            LocalizedText("Which reagent extracts tissue water during standard paraffin processing?", "Parafin tayyorlashda qaysi modda toʻqimadagi suvni chiqaradi?", "Какой реагент обезвоживает ткань при парафиновой проводке?"),
+            listOf(LocalizedText("Graded ethanol", "Konsentratsiyasi oshuvchi etanol", "Спирты возрастающей крепости"), LocalizedText("Formalin", "Formalin", "Формалин"), LocalizedText("Xylene", "Ksilol", "Ксилол"), LocalizedText("Eosin", "Eozin", "Эозин")),
+            0, LocalizedText("Increasing concentrations of ethanol replace water before xylene clearing.", "Etanol suvni siqib chiqaradi, keyin ksilol yoritadi.", "Этанол последовательно вытесняет воду перед просветлением в ксилоле."), specimenId = "spec_histotech"),
+        QuizQuestion("q_gh_2", HistologyCategory.GENERAL_HISTOLOGY, Difficulty.INTERMEDIATE,
+            LocalizedText("Which special stain turns collagen blue/green and smooth muscle red?", "Qaysi maxsus boʻyoq kollagenni koʻk/yashil, muskulni qizil boʻyaydi?", "Какая спец. окраска красит коллаген в синий/зелёный, а мышцы в красный?"),
+            listOf(LocalizedText("Masson's trichrome", "Masson trixromi", "Трихром по Массону"), LocalizedText("PAS", "PAS", "ШИК (PAS)"), LocalizedText("Verhoeff", "Verhoeff", "Верхофф"), LocalizedText("Wright–Giemsa", "Rayt–Gimza", "Райт–Гимза")),
+            0, LocalizedText("Masson's trichrome differentiates extracellular collagen from cellular muscle.", "Masson trixromi kollagen va muskulni ajratadi.", "Трихром по Массону контрастирует коллаген и мышечные волокна.")),
+        QuizQuestion("q_gh_3", HistologyCategory.GENERAL_HISTOLOGY, Difficulty.ADVANCED,
+            LocalizedText("What defines the theoretical resolving limit (~0.2 µm) of a brightfield microscope?", "Yorugʻlik mikroskopining nazariy ajratish chegarasini (~0.2 mkm) nima belgilaydi?", "Что определяет предел разрешения (~0.2 мкм) светового микроскопа?"),
+            listOf(LocalizedText("Wavelength and objective numerical aperture (NA)", "Toʻlqin uzunligi va obyektiv sonli aperturasi (NA)", "Длина волны и числовая апертура объектива (NA)"), LocalizedText("Digital zoom multiplier", "Raqamli zoom", "Цифровой зум"), LocalizedText("Screen pixel density", "Ekran zichligi", "Плотность экрана"), LocalizedText("Slide glass length", "Oyna uzunligi", "Длина стекла")),
+            0, LocalizedText("Abbe's formula d = 0.61λ/NA sets the optical resolution limit.", "Abbe formulasi d = 0.61λ/NA ajratish chegarasini belgilaydi.", "Формула Аббе d = 0.61λ/NA задаёт предел разрешения.")),
+        QuizQuestion("q_gh_4", HistologyCategory.GENERAL_HISTOLOGY, Difficulty.BEGINNER,
+            LocalizedText("A hyper-stained linear double-thick band on a tissue slide most likely represents:", "Kesmadagi haddan tashqari toʻq ikki qavatli chiziq nimani bildiradi?", "Перекрашенная двойная линейная полоса на срезе чаще всего является:"),
+            listOf(LocalizedText("Tissue fold artifact", "Toʻqima burmasi artefakti", "Артефактом складки среза"), LocalizedText("Basement membrane", "Bazal membrana", "Базальной мембраной"), LocalizedText("Intercalated disc", "Kiritma disk", "Вставочным диском"), LocalizedText("Myelin sheath", "Miyelin qobigʻi", "Миелиновой оболочкой")),
+            0, LocalizedText("Overlapping folded tissue doubles dye absorption.", "Burmalangan qism boʻyoqni ikki baravar yutadi.", "Сложенная ткань вдвое сильнее поглощает краситель."), specimenId = "spec_histotech"),
+        QuizQuestion("q_gh_5", HistologyCategory.GENERAL_HISTOLOGY, Difficulty.UNIVERSITY_EXAM,
+            LocalizedText("Which IHC marker best supports an epithelial carcinoma diagnosis over lymphoma?", "Karsinomani limfomadan ajratish uchun qaysi IGX markeri eng mos?", "Какой маркер ИГХ подтверждает эпителиальное происхождение опухоли?"),
+            listOf(LocalizedText("Cytokeratin", "Sitokeratin", "Цитокератин"), LocalizedText("CD45", "CD45", "CD45"), LocalizedText("GFAP", "GFAP", "GFAP"), LocalizedText("Desmin", "Dezmin", "Десмин")),
+            0, LocalizedText("Cytokeratins form epithelial intermediate filaments; CD45 marks leukocytes.", "Sitokeratin epiteliyga, CD45 esa leykotsitlarga xos.", "Цитокератины — промежуточные филаменты эпителия; CD45 — маркер лейкоцитов."), isClinicalCorrelation = true),
+
         // EPITHELIAL (5)
-        QuizQuestion(
-            "q_ep_1", HistologyCategory.EPITHELIAL, Difficulty.BEGINNER,
-            LocalizedText("Which structural feature separates epithelial tissue from underlying connective tissue?", "Epitelial toʻqimani ostki biriktiruvchi toʻqimadan qaysi tuzilma ajratadi?"),
-            listOf(LocalizedText("Basement membrane", "Bazal membrana"), LocalizedText("Intercalated disc", "Kiritma disk"), LocalizedText("Perichondrium", "Perixondriy"), LocalizedText("Endomysium", "Endomiziy")),
-            0,
-            LocalizedText("Epithelia rest on an acellular basement membrane composed of basal and reticular laminae.", "Epiteliy bazal va retikular laminalardan tashkil topgan hujayrasiz bazal membrana ustida yotadi.")
-        ),
-        QuizQuestion(
-            "q_ep_2", HistologyCategory.EPITHELIAL, Difficulty.BEGINNER,
-            LocalizedText("What do goblet cells primarily secrete onto the epithelial surface?", "Qadahsimon hujayralar epiteliy yuzasiga asosan nima ajratadi?"),
-            listOf(LocalizedText("Collagen", "Kollagen"), LocalizedText("Mucin (mucus)", "Mutsin (shilliq)"), LocalizedText("Insulin", "Insulin"), LocalizedText("Elastin", "Elastin")),
-            1,
-            LocalizedText("Goblet cells are unicellular exocrine glands packed with mucin granules that form protective mucus.", "Qadahsimon hujayralar himoya shilliq hosil qiluvchi mutsin donachalariga boy bir hujayrali bezlardir.")
-        ),
-        QuizQuestion(
-            "q_ep_3", HistologyCategory.EPITHELIAL, Difficulty.INTERMEDIATE,
-            LocalizedText("Which epithelium lines the trachea and propels mucus upward?", "Traxeyani qoplovchi va shilliqni yuqoriga siljituvchi epiteliy qaysi?"),
-            listOf(LocalizedText("Simple squamous", "Bir qavatli yassi"), LocalizedText("Transitional epithelium", "Oʻtuvchi epiteliy"), LocalizedText("Pseudostratified ciliated columnar", "Koʻp qatorli kiprikli ustunsimon"), LocalizedText("Keratinized stratified squamous", "Muguzlanuvchi koʻp qavatli yassi")),
-            2,
-            LocalizedText("All cells touch the basement membrane in pseudostratified epithelium, while apical cilia drive the mucociliary escalator.", "Koʻp qatorli epiteliyada barcha hujayralar bazal membranaga tegadi, kipriklar esa shilliqni yuqoriga haydaydi.")
-        ),
-        QuizQuestion(
-            "q_ep_4", HistologyCategory.EPITHELIAL, Difficulty.INTERMEDIATE,
-            LocalizedText("Which intercellular junction seals paracellular gaps to prevent free leakage between enterocytes?", "Enterotsitlar orasidagi tirqishdan moddalar oʻtishini qaysi tutashma toʻsadi?"),
-            listOf(LocalizedText("Gap junction", "Tirqishli tutashma"), LocalizedText("Zonula occludens (tight junction)", "Zonula occludens (zich tutashma)"), LocalizedText("Hemidesmosome", "Gemidesmosoma"), LocalizedText("Focal adhesion", "Fokal adgeziya")),
-            1,
-            LocalizedText("Tight junctions (zonula occludens) fuse adjacent apical membranes to maintain polarized transport.", "Zich tutashmalar qoʻshni apikal membranalarni jips birlashtirib, qutblangan transportni saqlaydi.")
-        ),
-        QuizQuestion(
-            "q_ep_5", HistologyCategory.EPITHELIAL, Difficulty.ADVANCED,
-            LocalizedText("How are epithelial cells supplied with oxygen and nutrients?", "Epitelial hujayralar kislorod va ozuqa moddalar bilan qanday taʼminlanadi?"),
-            listOf(LocalizedText("Direct intraepithelial arterioles", "Epiteliy ichidagi arteriolalar orqali"), LocalizedText("Diffusion from lamina propria capillaries", "Xususiy plastinka kapillyarlaridan diffuziya orqali"), LocalizedText("Lymphatic lacteals only", "Faqat limfa kapillyarlari orqali"), LocalizedText("Self-vascularization", "Ichki tomirlar orqali")),
-            1,
-            LocalizedText("Because epithelium is avascular, nutrients diffuse across the basement membrane from underlying connective tissue capillaries.", "Epiteliy qon tomirsiz boʻlgani uchun ozuqa moddalar ostki biriktiruvchi toʻqima kapillyarlaridan diffuziya orqali oʻtadi.")
-        ),
+        QuizQuestion("q_ep_1", HistologyCategory.EPITHELIAL, Difficulty.BEGINNER,
+            LocalizedText("Which epithelium lines kidney tubules and thyroid follicles?", "Buyrak naychalari va qalqonsimon bez follikulalarini qaysi epiteliy qoplaydi?", "Какой эпителий выстилает канальцы почек и фолликулы щитовидной железы?"),
+            listOf(LocalizedText("Simple cuboidal", "Bir qavatli kubsimon", "Однослойный кубический"), LocalizedText("Stratified squamous", "Koʻp qavatli yassi", "Многослойный плоский"), LocalizedText("Transitional", "Oʻtuvchi", "Переходный"), LocalizedText("Pseudostratified", "Koʻp qatorli", "Псевдомногослойный")),
+            0, LocalizedText("Simple cuboidal cells optimize secretion and active transport.", "Kubsimon hujayralar sekretsiya va transportga moslashgan.", "Кубические клетки оптимальны для секреции и транспорта.")),
+        QuizQuestion("q_ep_2", HistologyCategory.EPITHELIAL, Difficulty.BEGINNER,
+            LocalizedText("What cytoskeletal filament forms the core of intestinal microvilli?", "Ichak mikrovorsinkalarining asosini qaysi sitoskelet filamenti tashkil etadi?", "Какой филамент образует основу микроворсинок кишечника?"),
+            listOf(LocalizedText("Actin microfilaments", "Aktin mikrofilamentlari", "Актиновые микрофиламенты"), LocalizedText("Microtubules (9+2)", "Mikronaychalar (9+2)", "Микротрубочки (9+2)"), LocalizedText("Keratin only", "Faqat keratin", "Только кератин"), LocalizedText("Vimentin", "Vimentin", "Виментин")),
+            0, LocalizedText("Bundled F-actin filaments stabilize non-motile microvilli.", "Aktin tutamlari harakatsiz mikrovorsinkani ushlab turadi.", "Пучки F-актина стабилизируют неподвижные микроворсинки."), specimenId = "spec_epithelium"),
+        QuizQuestion("q_ep_3", HistologyCategory.EPITHELIAL, Difficulty.INTERMEDIATE,
+            LocalizedText("Which gland mode releases entire lysed cells packed with lipid sebum?", "Qaysi bez turi butun hujayraning parchalanishi orqali sekret chiqaradi?", "При каком типе секреции разрушается вся железистая клетка?"),
+            listOf(LocalizedText("Holocrine", "Golokrin", "Голокриновый"), LocalizedText("Merocrine", "Merokrin", "Мерокриновый"), LocalizedText("Apocrine", "Apokrin", "Апокриновый"), LocalizedText("Paracrine", "Parakrin", "Паракриновый")),
+            0, LocalizedText("Sebaceous glands exemplify holocrine secretion.", "Yogʻ bezlari golokrin sekretsiya namunasidir.", "Сальные железы секретируют по голокриновому типу.")),
+        QuizQuestion("q_ep_4", HistologyCategory.EPITHELIAL, Difficulty.ADVANCED,
+            LocalizedText("Autoantibodies against desmoglein-3 cause intraepidermal blisters in:", "Desmoglein-3 ga qarshi antitanachalar qaysi kasallikni keltirib chiqaradi?", "Аутоантитела к десмоглеину-3 вызывают пузыри при:"),
+            listOf(LocalizedText("Pemphigus vulgaris", "Pemfigus vulgaris", "Вульгарной пузырчатке"), LocalizedText("Bullous pemphigoid", "Bulloz pemfigoid", "Буллёзном пемфигоиде"), LocalizedText("Scurvy", "Singa", "Цинге"), LocalizedText("Marfan syndrome", "Marfan sindromi", "Синдроме Марфана")),
+            0, LocalizedText("Destroying desmosomes detaches keratinocytes from one another (acantholysis).", "Desmosoma yemirilishi akantolizga olib keladi.", "Разрушение десмосом ведёт к акантолизу."), isClinicalCorrelation = true),
+        QuizQuestion("q_ep_5", HistologyCategory.EPITHELIAL, Difficulty.UNIVERSITY_EXAM,
+            LocalizedText("Chronic acid reflux transforming esophageal squamous epithelium into goblet-rich columnar mucosa is:", "Kislotali refluksda qiziloʻngach epiteliysining ustunsimonga oʻzgarishi nima deyiladi?", "Превращение плоского эпителия пищевода в цилиндрический с бокаловидными клетками при рефлюксе — это:"),
+            listOf(LocalizedText("Metaplasia (Barrett esophagus)", "Metaplaziya (Barrett qiziloʻngachi)", "Метаплазия (пищевод Барретта)"), LocalizedText("Hyperplasia", "Giperplaziya", "Гиперплазия"), LocalizedText("Hypertrophy", "Gipertrofiya", "Гипертрофия"), LocalizedText("Aplasia", "Aplaziya", "Аплазия")),
+            0, LocalizedText("Adaptive substitution of one mature epithelium by another under chronic stress.", "Surunkali taʼsirlashishda bir yetuk epiteliyning boshqasiga almashishi.", "Замещение одного зрелого эпителия другим при хроническом повреждении."), isClinicalCorrelation = true),
+
         // CONNECTIVE (5)
-        QuizQuestion(
-            "q_ct_1", HistologyCategory.CONNECTIVE, Difficulty.BEGINNER,
-            LocalizedText("Which protein fiber confers high tensile strength in thick pink wavy bundles?", "Qalin pushti toʻlqinsimon tutamlarda choʻzilishga yuqori chidamlilik beruvchi tola qaysi?"),
-            listOf(LocalizedText("Collagen fiber", "Kollagen tola"), LocalizedText("Elastic fiber", "Elastik tola"), LocalizedText("Myosin filament", "Miozin ipi"), LocalizedText("Actin microvillus", "Aktin mikrovorsinkasi")),
-            0,
-            LocalizedText("Type I collagen forms thick eosinophilic bundles resisting tensile force in dermis and tendons.", "I tip kollagen derma va paylarda choʻzilishga chidamli qalin eozinofil tutamlar hosil qiladi.")
-        ),
-        QuizQuestion(
-            "q_ct_2", HistologyCategory.CONNECTIVE, Difficulty.BEGINNER,
-            LocalizedText("Which cell stores histamine and heparin for immediate hypersensitivity responses?", "Tezkor allergik javob uchun gistamin va geparin saqlovchi hujayra qaysi?"),
-            listOf(LocalizedText("Adipocyte", "Adipotsit"), LocalizedText("Mast cell", "Semiz hujayra"), LocalizedText("Osteocyte", "Osteotsit"), LocalizedText("Endothelial cell", "Endoteliotsit")),
-            1,
-            LocalizedText("Mast cells release preformed histamine and heparin granules upon IgE cross-linking.", "Semiz hujayralar IgE bogʻlanganda gistamin va geparin donachalarini ajratadi.")
-        ),
-        QuizQuestion(
-            "q_ct_3", HistologyCategory.CONNECTIVE, Difficulty.INTERMEDIATE,
-            LocalizedText("How does dense regular connective tissue differ from dense irregular connective tissue?", "Zich shakllangan biriktiruvchi toʻqima shakllanmagandan nimasi bilan farq qiladi?"),
-            listOf(LocalizedText("Lack of fibroblasts", "Fibroblastlarning yoʻqligi"), LocalizedText("Parallel aligned collagen bundles", "Parallel tartibli kollagen tutamlari"), LocalizedText("Mineralized matrix", "Minerallashgan matritsa"), LocalizedText("Presence of cilia", "Kipriklar mavjudligi")),
-            1,
-            LocalizedText("Tendons and ligaments show tightly packed parallel bundles aligned along one axis of pull.", "Pay va boylamlarda kollagen tutamlari bitta tortish oʻqi boʻylab zich parallel joylashgan.")
-        ),
-        QuizQuestion(
-            "q_ct_4", HistologyCategory.CONNECTIVE, Difficulty.INTERMEDIATE,
-            LocalizedText("Which tissue forms the delicate reticular meshwork supporting lymph nodes and spleen?", "Limfa tugunlari va taloqning nozik karkasini qaysi toʻqima hosil qiladi?"),
-            listOf(LocalizedText("Reticular tissue (type III collagen)", "Retikular toʻqima (III tip kollagen)"), LocalizedText("Hyaline cartilage", "Gialin togʻay"), LocalizedText("Compact bone", "Zich suyak"), LocalizedText("Smooth muscle", "Silliq muskul")),
-            0,
-            LocalizedText("Reticular fibers made of type III collagen create an open scaffolding for lymphoid cells.", "III tip kollagendan iborat retikular tolalar limfoid hujayralar uchun och karkas yaratadi.")
-        ),
-        QuizQuestion(
-            "q_ct_5", HistologyCategory.CONNECTIVE, Difficulty.ADVANCED,
-            LocalizedText("Which resident cell of connective tissue secretes circulating immunoglobulins (antibodies)?", "Biriktiruvchi toʻqimadagi qaysi hujayra immunoglobulin (antitana) ishlab chiqaradi?"),
-            listOf(LocalizedText("Fibroblast", "Fibroblast"), LocalizedText("Plasma cell", "Plazmotsit"), LocalizedText("Macrophage", "Makrofag"), LocalizedText("Pericyte", "Peritsit")),
-            1,
-            LocalizedText("Plasma cells differentiate from activated B lymphocytes and display clock-face chromatin and abundant rER.", "Plazmotsitlar faollashgan B-limfotsitlardan hosil boʻlib, antitanalar ishlab chiqaradi.")
-        ),
+        QuizQuestion("q_ct_1", HistologyCategory.CONNECTIVE, Difficulty.BEGINNER,
+            LocalizedText("Which cell synthesizes collagen, elastin, and ground substance?", "Kollagen, elastin va asosiy moddani qaysi hujayra sintezlaydi?", "Какая клетка синтезирует коллаген, эластин и основное вещество?"),
+            listOf(LocalizedText("Fibroblast", "Fibroblast", "Фибробласт"), LocalizedText("Mast cell", "Semiz hujayra", "Тучная клетка"), LocalizedText("Neutrophil", "Neytrofil", "Нейтрофил"), LocalizedText("Macrophage", "Makrofag", "Макрофаг")),
+            0, LocalizedText("Fibroblasts are the principal ECM-building cells.", "Fibroblastlar asosiy matritsa sintezlovchi hujayralardir.", "Фибробласты — главные продуценты матрикса."), specimenId = "spec_connective"),
+        QuizQuestion("q_ct_2", HistologyCategory.CONNECTIVE, Difficulty.INTERMEDIATE,
+            LocalizedText("Which protein mutation causes aortic dissection and lens dislocation in Marfan syndrome?", "Marfan sindromida qaysi oqsil mutatsiyaga uchraydi?", "Мутация какого белка вызывает синдром Марфана?"),
+            listOf(LocalizedText("Fibrillin-1", "Fibrillin-1", "Фибриллин-1"), LocalizedText("Dystrophin", "Distrofin", "Дистрофин"), LocalizedText("Type II collagen", "II tur kollagen", "Коллаген II типа"), LocalizedText("Laminin", "Laminin", "Ламинин")),
+            0, LocalizedText("Fibrillin-1 scaffolds elastic fibers throughout aorta and ciliary zonule.", "Fibrillin-1 elastik tolalar karkasini quradi.", "Фибриллин-1 формирует каркас эластических волокон."), isClinicalCorrelation = true),
+        QuizQuestion("q_ct_3", HistologyCategory.CONNECTIVE, Difficulty.INTERMEDIATE,
+            LocalizedText("Brown adipose tissue generates heat primarily via which mitochondrial protein?", "Qoʻngʻir yogʻ toʻqimasi issiqlikni qaysi oqsil orqali chiqaradi?", "Бурая жировая ткань вырабатывает тепло с помощью:"),
+            listOf(LocalizedText("UCP-1 (thermogenin)", "UCP-1 (termogenin)", "UCP-1 (термогенин)"), LocalizedText("Albumin", "Albumin", "Альбумин"), LocalizedText("Fibronectin", "Fibronektin", "Фибронектин"), LocalizedText("Myosin", "Miozin", "Миозин")),
+            0, LocalizedText("UCP-1 uncouples oxidative phosphorylation to dissipate energy as heat.", "UCP-1 energiyani ATF oʻrniga issiqlikka aylantiradi.", "UCP-1 разобщает окислительное фосфорилирование.")),
+        QuizQuestion("q_ct_4", HistologyCategory.CONNECTIVE, Difficulty.ADVANCED,
+            LocalizedText("Vitamin C deficiency impairs collagen stability by blocking:", "C vitamini yetishmovchiligi kollagenning qaysi jarayonini bloklaydi?", "Дефицит витамина C нарушает этап синтеза коллагена:"),
+            listOf(LocalizedText("Hydroxylation of proline & lysine", "Prolin va lizin gidroksillanishini", "Гидроксилирование пролина и лизина"), LocalizedText("Elastin transcription", "Elastin transkripsiyasini", "Транскрипцию эластина"), LocalizedText("GAG sulfation", "GAG sulfatlanishini", "Сульфатирование ГАГ"), LocalizedText("Cell mitosis", "Mitozni", "Митоз")),
+            0, LocalizedText("Hydroxyproline and hydroxylysine stabilize the collagen triple helix.", "Gidroksiprolin kollagen uch spiralini mustahkamlaydi.", "Гидроксипролин стабилизирует тройную спираль коллагена."), isClinicalCorrelation = true),
+        QuizQuestion("q_ct_5", HistologyCategory.CONNECTIVE, Difficulty.BEGINNER,
+            LocalizedText("Parallel wavy type I collagen bundles with flattened nuclei characterize:", "Parallel toʻlqinsimon I tur kollagen va yassi yadrolar qaysi toʻqimaga xos?", "Параллельные пучки коллагена I типа характерны для:"),
+            listOf(LocalizedText("Dense regular CT (tendon)", "Zich tartibli biriktiruvchi toʻqima (pay)", "Плотной оформленной ткани (сухожилие)"), LocalizedText("Loose areolar CT", "Gʻovak toʻqima", "Рыхлой ткани"), LocalizedText("Hyaline cartilage", "Gialin togʻay", "Гиалинового хряща"), LocalizedText("Adipose tissue", "Yogʻ toʻqimasi", "Жировой ткани")),
+            0, LocalizedText("Tendons align collagen strictly along the axis of mechanical pull.", "Paylarda kollagen tortish oʻqi boʻylab joylashadi.", "В сухожилиях коллаген выровнен вдоль вектора нагрузки.")),
+
         // CARTILAGE & BONE (5)
-        QuizQuestion(
-            "q_cb_1", HistologyCategory.CARTILAGE_BONE, Difficulty.BEGINNER,
-            LocalizedText("What cavity houses mature chondrocytes within cartilage matrix?", "Togʻay matritsasi ichida yetuk xondrotsitlar joylashgan boʻshliq nima deyiladi?"),
-            listOf(LocalizedText("Lacuna", "Lakuna"), LocalizedText("Lumen", "Lyumen"), LocalizedText("Villus", "Vorsinka"), LocalizedText("Synapse", "Sinaps")),
-            0,
-            LocalizedText("Chondrocytes reside inside small matrix cavities called lacunae.", "Xondrotsitlar matritsa ichidagi kichik boʻshliqlar — lakunalarda yashaydi.")
-        ),
-        QuizQuestion(
-            "q_cb_2", HistologyCategory.CARTILAGE_BONE, Difficulty.INTERMEDIATE,
-            LocalizedText("Which collagen type predominates inside hyaline cartilage matrix?", "Gialin togʻay matritsasida qaysi kollagen tipi ustunlik qiladi?"),
-            listOf(LocalizedText("Type I", "I tip"), LocalizedText("Type II", "II tip"), LocalizedText("Type III", "III tip"), LocalizedText("Type IV", "IV tip")),
-            1,
-            LocalizedText("Fine type II collagen fibrils share the same refractive index as proteoglycans, yielding a glassy look.", "Nozik II tip kollagen tolalari proteoglikanlar bilan bir xil nur sindirib, shishasimon koʻrinish beradi.")
-        ),
-        QuizQuestion(
-            "q_cb_3", HistologyCategory.CARTILAGE_BONE, Difficulty.INTERMEDIATE,
-            LocalizedText("Which cartilage type lacks a perichondrium and endures heavy compression in intervertebral discs?", "Perixondriysi boʻlmagan va umurtqalararo disklarda bosimga chidaydigan togʻay qaysi?"),
-            listOf(LocalizedText("Elastic cartilage", "Elastik togʻay"), LocalizedText("Fibrocartilage", "Tolali togʻay"), LocalizedText("Tracheal hyaline cartilage", "Traxeya gialin togʻayi"), LocalizedText("Compact bone", "Zich suyak")),
-            1,
-            LocalizedText("Fibrocartilage combines thick type I collagen bundles with chondrocyte rows and lacks a perichondrium.", "Tolali togʻay qalin I tip kollagen tutamlariga ega va perixondriyga ega emas.")
-        ),
-        QuizQuestion(
-            "q_cb_4", HistologyCategory.CARTILAGE_BONE, Difficulty.INTERMEDIATE,
-            LocalizedText("What is the multinucleated cell responsible for resorbing mineralized bone matrix?", "Minerallashgan suyak matritsasini yemiruvchi koʻp yadroli hujayra qaysi?"),
-            listOf(LocalizedText("Osteoblast", "Osteoblast"), LocalizedText("Osteocyte", "Osteotsit"), LocalizedText("Osteoclast", "Osteoklast"), LocalizedText("Chondroblast", "Xondroblast")),
-            2,
-            LocalizedText("Osteoclasts originate from monocyte-macrophage lineage and occupy Howship's lacunae.", "Osteoklastlar monotsit-makrofag qatoridan kelib chiqib, suyak rezorbsiyasini amalga oshiradi.")
-        ),
-        QuizQuestion(
-            "q_cb_5", HistologyCategory.CARTILAGE_BONE, Difficulty.ADVANCED,
-            LocalizedText("What is the functional cylindrical structural unit of mature compact bone?", "Yetuk zich suyakning silindrsimon funksional tuzilma birligi nima?"),
-            listOf(LocalizedText("Osteon (Haversian system)", "Osteon (Gavers tizimi)"), LocalizedText("Isogenous group", "Izogen guruh"), LocalizedText("Sarcomere", "Sarkomer"), LocalizedText("Crypt of Lieberkühn", "Liberyukun kriptasi")),
-            0,
-            LocalizedText("Osteons consist of concentric mineralized lamellae encircling a vascular central Haversian canal.", "Osteonlar markaziy Gavers kanalini oʻrab oluvchi konsentrik minerallashgan plastinkalardan iborat.")
-        ),
+        QuizQuestion("q_cb_1", HistologyCategory.CARTILAGE_BONE, Difficulty.BEGINNER,
+            LocalizedText("Paired or clustered chondrocytes sitting in one lacuna are called:", "Bitta lakunadagi juft xondrotsitlar nima deyiladi?", "Парные хондроциты в одной лакуне называются:"),
+            listOf(LocalizedText("Isogenous group", "Izogen guruh", "Изогенная группа"), LocalizedText("Osteon", "Osteon", "Остеон"), LocalizedText("Synapse", "Sinaps", "Синапс"), LocalizedText("Purkinje cluster", "Purkinye klasteri", "Кластер Пуркинье")),
+            0, LocalizedText("Mitotic division inside matrix generates interstitial isogenous groups.", "Interstitsial oʻsishda izogen guruhlar hosil boʻladi.", "Интерстициальный рост формирует изогенные группы."), specimenId = "spec_cartilage"),
+        QuizQuestion("q_cb_2", HistologyCategory.CARTILAGE_BONE, Difficulty.INTERMEDIATE,
+            LocalizedText("Which canal connects adjacent Haversian canals transversely across compact bone?", "Qoʻshni Gavers kanallarini koʻndalang bogʻlovchi kanal qaysi?", "Какой канал поперечно соединяет соседние гаверсовы каналы?"),
+            listOf(LocalizedText("Volkmann's canal", "Volkman kanali", "Фолькмановский канал"), LocalizedText("Central lacteal", "Markaziy lakteal", "Млечный сосуд"), LocalizedText("Canal of Schlemm", "Shlemm kanali", "Шлеммов канал"), LocalizedText("Subcapsular sinus", "Subkapsulyar sinus", "Субкапсулярный синус")),
+            0, LocalizedText("Volkmann's perforating canals route blood vessels perpendicular to osteons.", "Volkman kanallari tomirlarni osteonlar orasidan oʻtkazadi.", "Фолькмановские каналы несут сосуды перпендикулярно остеонам."), specimenId = "spec_bone_osteon"),
+        QuizQuestion("q_cb_3", HistologyCategory.CARTILAGE_BONE, Difficulty.ADVANCED,
+            LocalizedText("Long bones such as the femur form primarily via:", "Son suyagi kabi uzun suyaklar asosan qanday hosil boʻladi?", "Длинные трубчатые кости формируются преимущественно путём:"),
+            listOf(LocalizedText("Endochondral ossification", "Endoxondral ossifikatsiya", "Энхондрального остеогенеза"), LocalizedText("Intramembranous ossification", "Intramembranoz ossifikatsiya", "Десмального остеогенеза"), LocalizedText("Appositional cartilage only", "Faqat togʻay oʻsishi", "Только роста хряща"), LocalizedText("Fibrosis", "Fibroz", "Фиброза")),
+            0, LocalizedText("Endochondral ossification replaces a hyaline cartilage model with lamellar bone.", "Endoxondral usulda gialin togʻay modeli suyakka almashadi.", "Энхондральный остеогенез замещает гиалиновый хрящ костью.")),
+        QuizQuestion("q_cb_4", HistologyCategory.CARTILAGE_BONE, Difficulty.UNIVERSITY_EXAM,
+            LocalizedText("How does parathyroid hormone (PTH) activate bone resorption?", "Paratgormon suyak rezorbsiyasini qanday faollashtiradi?", "Как паратгормон активирует резорбцию кости?"),
+            listOf(LocalizedText("Stimulates osteoblasts to express RANKL", "Osteoblastlar orqali RANKL ni oshiradi", "Стимулирует экспрессию RANKL остеобластами"), LocalizedText("Directly binds mature osteoclasts", "Bevosita osteoklastga bogʻlanadi", "Прямо связывается с остеокластами"), LocalizedText("Destroys collagen type II", "II tur kollagenni buzadi", "Разрушает коллаген II типа"), LocalizedText("Blocks osteocyte canaliculi", "Kanalchalarni yopadi", "Блокирует канальцы")),
+            0, LocalizedText("Osteoblasts lack RANK but express RANKL upon PTH binding.", "Osteoblast RANKL ajratib osteoklastlarni faollashtiradi.", "Остеобласты активируют остеокласты через путь RANKL/RANK."), isClinicalCorrelation = true),
+        QuizQuestion("q_cb_5", HistologyCategory.CARTILAGE_BONE, Difficulty.INTERMEDIATE,
+            LocalizedText("Vitamin D deficiency in children causing unmineralized osteoid seams produces:", "Bolalarda D vitamini yetishmovchiligida minerallashmagan osteoid nima beradi?", "Дефицит витамина D у детей вызывает:"),
+            listOf(LocalizedText("Rickets", "Raxit", "Рахит"), LocalizedText("Osteopetrosis", "Osteopetroz", "Остеопетроз"), LocalizedText("Scurvy", "Singa", "Цингу"), LocalizedText("Gout", "Podagra", "Подагру")),
+            0, LocalizedText("Rickets softens epiphyseal plates and widens osteoid seams.", "Raxitda oʻsish plastinkalari yumshaydi.", "Рахит нарушает минерализацию зон роста."), isClinicalCorrelation = true),
+
         // BLOOD (5)
-        QuizQuestion(
-            "q_bl_1", HistologyCategory.BLOOD, Difficulty.BEGINNER,
-            LocalizedText("Why do mature human erythrocytes display a pale central region on blood smears?", "Yetuk odam eritrotsitlari surtmada nima sababdan markazda ochroq koʻrinadi?"),
-            listOf(LocalizedText("Presence of a large nucleus", "Yirik yadro borligi"), LocalizedText("Biconcave disc shape", "Ikki botiq disk shakli"), LocalizedText("Fat droplet storage", "Yogʻ tomchisi toʻplanishi"), LocalizedText("Thick cell wall", "Qalin hujayra devori")),
-            1,
-            LocalizedText("The thinner center of the biconcave disc transmits more light, creating characteristic central pallor.", "Ikki botiq diskning yupqa markazi koʻproq yorugʻlik oʻtkazgani uchun markaziy oqarish koʻrinadi.")
-        ),
-        QuizQuestion(
-            "q_bl_2", HistologyCategory.BLOOD, Difficulty.BEGINNER,
-            LocalizedText("From which bone marrow giant cell do circulating platelets derive?", "Trombotsitlar suyak koʻmigidagi qaysi yirik hujayradan hosil boʻladi?"),
-            listOf(LocalizedText("Megakaryocyte", "Megakariotsit"), LocalizedText("Myoblast", "Mioblast"), LocalizedText("Plasma cell", "Plazmotsit"), LocalizedText("Eosinophil", "Eozinofil")),
-            0,
-            LocalizedText("Platelets bud off as membrane-bound cytoplasmic fragments from mature megakaryocytes.", "Trombotsitlar yetuk megakariotsit sitoplazmasidan ajralib chiquvchi boʻlaklardir.")
-        ),
-        QuizQuestion(
-            "q_bl_3", HistologyCategory.BLOOD, Difficulty.INTERMEDIATE,
-            LocalizedText("Which leukocyte typically exhibits a bilobed nucleus and bright red-orange specific granules?", "Ikki boʻlakli yadro va yorqin qizgʻish-toʻq sariq donachalarga ega leykotsit qaysi?"),
-            listOf(LocalizedText("Neutrophil", "Neytrofil"), LocalizedText("Eosinophil", "Eozinofil"), LocalizedText("Lymphocyte", "Limfotsit"), LocalizedText("Monocyte", "Monotsit")),
-            1,
-            LocalizedText("Eosinophils stain brightly eosinophilic due to major basic protein granules targeting helminths.", "Eozinofillar gelmintlarga qarshi oqsil donachalari tufayli yorqin eozinofil boʻyaladi.")
-        ),
-        QuizQuestion(
-            "q_bl_4", HistologyCategory.BLOOD, Difficulty.INTERMEDIATE,
-            LocalizedText("Which agranulocyte is the largest leukocyte in blood smears and differentiates into macrophages?", "Qon surtmasidagi eng yirik leykotsit boʻlib, makrofagga aylanuvchi agranulotsit qaysi?"),
-            listOf(LocalizedText("Small lymphocyte", "Kichik limfotsit"), LocalizedText("Monocyte", "Monotsit"), LocalizedText("Basophil", "Bazofil"), LocalizedText("Platelet", "Trombotsit")),
-            1,
-            LocalizedText("Monocytes have indented kidney-shaped nuclei and abundant pale gray-blue cytoplasm.", "Monotsitlar loviyasimon yadro va koʻp kulrang-havorang sitoplazmaga ega.")
-        ),
-        QuizQuestion(
-            "q_bl_5", HistologyCategory.BLOOD, Difficulty.ADVANCED,
-            LocalizedText("What constitutes the fluid extracellular matrix of blood?", "Qonning suyuq hujayralararo matritsasini nima tashkil qiladi?"),
-            listOf(LocalizedText("Plasma", "Plazma"), LocalizedText("Lymph", "Limfa"), LocalizedText("Interstitial osteoid", "Osteoid"), LocalizedText("Mucin", "Mutsin")),
-            0,
-            LocalizedText("Plasma represents ~55% of blood volume and carries dissolved proteins including albumin and fibrinogen.", "Plazma qon hajmining ~55% ini tashkil etadi va albumin, fibrinogen kabi oqsillarni oʻz ichiga oladi.")
-        )
+        QuizQuestion("q_bl_1", HistologyCategory.BLOOD, Difficulty.BEGINNER,
+            LocalizedText("Average diameter of a normal erythrocyte used as a slide ruler:", "Preparatda oʻlchagich sifatida ishlatiladigan eritrotsit diametri:", "Средний диаметр эритроцита-линейки:"),
+            listOf(LocalizedText("~7.5 µm", "~7.5 mkm", "~7.5 мкм"), LocalizedText("~2.0 µm", "~2.0 mkm", "~2.0 мкм"), LocalizedText("~25 µm", "~25 mkm", "~25 мкм"), LocalizedText("~50 µm", "~50 mkm", "~50 мкм")),
+            0, LocalizedText("Normal RBCs measure ~7.5 µm across.", "Normal eritrotsit ~7.5 mkm.", "Нормальный эритроцит около 7.5 мкм."), specimenId = "spec_blood"),
+        QuizQuestion("q_bl_2", HistologyCategory.BLOOD, Difficulty.BEGINNER,
+            LocalizedText("Which is the most abundant circulating leukocyte in healthy adults?", "Sogʻlom odam qonidagi eng koʻp leykotsit turi qaysi?", "Какой лейкоцит наиболее многочисленен в крови?"),
+            listOf(LocalizedText("Neutrophil", "Neytrofil", "Нейтрофил"), LocalizedText("Basophil", "Bazofil", "Базофил"), LocalizedText("Eosinophil", "Eozinofil", "Эозинофил"), LocalizedText("Monocyte", "Monotsit", "Моноцит")),
+            0, LocalizedText("Neutrophils make up ~55–70% of blood leukocytes.", "Neytrofillar ~55–70% ni tashkil qiladi.", "Нейтрофилы составляют 55–70% лейкоцитов.")),
+        QuizQuestion("q_bl_3", HistologyCategory.BLOOD, Difficulty.INTERMEDIATE,
+            LocalizedText("Hypersegmented neutrophils (>5 lobes) on a smear strongly suggest:", "5 tadan koʻp boʻlakli neytrofillar nimadan dalolat beradi?", "Гиперсегментация нейтрофилов (>5 долей) характерна для:"),
+            listOf(LocalizedText("Vitamin B12 or folate deficiency", "B12 yoki folat yetishmovchiligi", "Дефицита витамина B12 или фолатов"), LocalizedText("Iron deficiency", "Temir tanqisligi", "Дефицита железа"), LocalizedText("Allergic rhinitis", "Allergik rinit", "Аллергического ринита"), LocalizedText("Acute trauma", "Oʻtkir travma", "Травмы")),
+            0, LocalizedText("Impaired DNA synthesis yields megaloblastic macrocytes and hypersegmented neutrophils.", "DNK sintezi buzilishi megaloblastik anemiya beradi.", "Нарушение синтеза ДНК ведёт к мегалобластной анемии."), isClinicalCorrelation = true),
+        QuizQuestion("q_bl_4", HistologyCategory.BLOOD, Difficulty.ADVANCED,
+            LocalizedText("Which leukocyte releases major basic protein against helminth parasites?", "Gelmintlarga qarshi asosiy oqsil ajratuvchi leykotsit qaysi?", "Какой лейкоцит борется с гельминтами?"),
+            listOf(LocalizedText("Eosinophil", "Eozinofil", "Эозинофил"), LocalizedText("Lymphocyte", "Limfotsit", "Лимфоцит"), LocalizedText("Basophil", "Bazofil", "Базофил"), LocalizedText("Monocyte", "Monotsit", "Моноцит")),
+            0, LocalizedText("Eosinophil specific granules house major basic protein.", "Eozinofil granulalarida asosiy bazal oqsil bor.", "Гранулы эозинофилов содержат главный основной белок.")),
+        QuizQuestion("q_bl_5", HistologyCategory.BLOOD, Difficulty.UNIVERSITY_EXAM,
+            LocalizedText("Where does hematopoiesis chiefly occur during fetal months 2–6?", "Homilaning 2–6 oylarida gemopoez asosan qayerda kechadi?", "Где преимущественно идёт кроветворение на 2–6 месяце плода?"),
+            listOf(LocalizedText("Liver & spleen", "Jigar va taloqda", "В печени и селезёнке"), LocalizedText("Bone marrow only", "Faqat suyak iligida", "Только в костном мозге"), LocalizedText("Thymus only", "Faqat timusda", "Только в тимусе"), LocalizedText("Kidneys", "Buyraklarda", "В почках")),
+            0, LocalizedText("Fetal liver and spleen bridge yolk sac and adult bone-marrow hematopoiesis.", "Jigar va taloq oraliq gemopoez aʼzolaridir.", "Печень и селезёнка — главный очаг гемопоэза плода."))
     )
 }

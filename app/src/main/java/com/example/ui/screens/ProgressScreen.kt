@@ -16,14 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -47,12 +48,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.BilingualStrings
 import com.example.data.ExerciseCatalog
+import com.example.data.ResourcesData
 import com.example.data.SpecimenCatalog
+import com.example.data.db.AchievementEntity
 import com.example.model.AppLanguage
 import com.example.model.HistologyCategory
 import com.example.model.PracticeTab
 import com.example.model.ProgressState
 import com.example.ui.components.SectionDotHeader
+import com.example.ui.theme.HistoAmber
+import com.example.ui.theme.HistoAmberContainer
 import com.example.ui.theme.HistoBorder
 import com.example.ui.theme.HistoError
 import com.example.ui.theme.HistoMutedText
@@ -72,6 +77,7 @@ import java.util.Locale
 fun ProgressScreen(
     language: AppLanguage,
     progress: ProgressState,
+    unlockedAchievements: List<AchievementEntity> = emptyList(),
     onOpenTopic: (HistologyCategory) -> Unit,
     onOpenSpecimen: (String) -> Unit,
     onOpenPractice: (PracticeTab) -> Unit,
@@ -95,8 +101,14 @@ fun ProgressScreen(
         (topicPart * 0.4f + drillPart * 0.35f + quizPart * 0.25f).coerceIn(0f, 1f)
     }
 
+    val unlockedIds = remember(unlockedAchievements) { unlockedAchievements.map { it.id }.toSet() }
+
     val dateFormatter = remember(language) {
-        val locale = if (language == AppLanguage.UZ) Locale.forLanguageTag("uz-Latn-UZ") else Locale.US
+        val locale = when (language) {
+            AppLanguage.UZ -> Locale.forLanguageTag("uz-Latn-UZ")
+            AppLanguage.RU -> Locale.forLanguageTag("ru-RU")
+            AppLanguage.EN -> Locale.US
+        }
         SimpleDateFormat("dd MMM, HH:mm", locale)
     }
 
@@ -118,9 +130,7 @@ fun ProgressScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(strings.cancel)
-                }
+                TextButton(onClick = { showResetDialog = false }) { Text(strings.cancel) }
             }
         )
     }
@@ -132,17 +142,9 @@ fun ProgressScreen(
     ) {
         item {
             Column {
-                Text(
-                    text = strings.progressTitle,
-                    style = MaterialTheme.typography.displaySmall,
-                    color = HistoNavy
-                )
+                Text(strings.progressTitle, style = MaterialTheme.typography.displaySmall, color = HistoNavy)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = strings.progressSubtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HistoMutedText
-                )
+                Text(strings.progressSubtitle, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -154,7 +156,7 @@ fun ProgressScreen(
             }
         }
 
-        // Overall mastery hero card
+        // Overall mastery hero card + XP/Level
         item {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -167,55 +169,56 @@ fun ProgressScreen(
                         verticalAlignment = Alignment.Bottom
                     ) {
                         Column {
-                            Text(
-                                text = strings.overallProgress.uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = HistoTeal
-                            )
+                            Text(strings.overallProgress, style = MaterialTheme.typography.labelSmall, color = HistoTeal)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "${(overallFraction * 100).toInt()}%",
-                                style = MaterialTheme.typography.displayLarge,
-                                color = HistoWarmWhite
-                            )
+                            Text("${(overallFraction * 100).toInt()}%", style = MaterialTheme.typography.displayLarge, color = HistoWarmWhite)
                         }
-                        Surface(shape = RoundedCornerShape(10.dp), color = HistoTeal.copy(alpha = 0.2f)) {
-                            Text(
-                                text = "${progress.totalCorrectAnswers}/${progress.totalQuestionsAnswered} ✓",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = HistoTeal,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Surface(shape = RoundedCornerShape(10.dp), color = HistoTeal.copy(alpha = 0.25f)) {
+                                Text(
+                                    text = "${strings.levelLabel} ${progress.level} • ${progress.totalXp} ${strings.xpLabel}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = HistoTeal,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                            if (progress.bestTimedExamScore > 0) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(Icons.Outlined.Timer, contentDescription = null, tint = HistoWarmWhite.copy(alpha = 0.75f), modifier = Modifier.size(13.dp))
+                                    Text(
+                                        text = "${strings.bestTimedLabel}: ${progress.bestTimedExamScore}/8",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = HistoWarmWhite.copy(alpha = 0.85f)
+                                    )
+                                }
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     LinearProgressIndicator(
                         progress = { overallFraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
                         color = HistoTeal,
                         trackColor = Color.White.copy(alpha = 0.2f)
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         StatMiniTile(
                             value = "${progress.completedTopicIds.size}/$totalTopics",
-                            label = strings.topicsCompleted,
+                            label = strings.topicsCompletedLabel,
                             modifier = Modifier.weight(1f)
                         )
                         StatMiniTile(
                             value = "$accuracy%",
-                            label = strings.quizAccuracy,
+                            label = strings.quizAccuracyShort,
                             modifier = Modifier.weight(1f)
                         )
                         StatMiniTile(
                             value = "$doneDrills/$totalDrills",
-                            label = strings.activitiesDone,
+                            label = strings.labelCompletedLabel,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -223,9 +226,70 @@ fun ProgressScreen(
             }
         }
 
-        // Topic Completion List
+        // Achievements
         item {
-            SectionDotHeader(title = strings.topicProgressSection)
+            SectionDotHeader(title = strings.achievementsTitle)
+            Spacer(modifier = Modifier.height(10.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ResourcesData.achievements.forEach { def ->
+                    val unlocked = def.id in unlockedIds
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (unlocked) HistoAmberContainer.copy(alpha = 0.55f) else Color.White,
+                        border = BorderStroke(1.dp, if (unlocked) HistoAmber.copy(alpha = 0.45f) else HistoSoftGray)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(if (unlocked) HistoAmber else HistoSoftGray),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Outlined.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = if (unlocked) Color.White else HistoMutedText,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = def.title.get(language),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (unlocked) HistoNavy else HistoMutedText
+                                )
+                                Text(
+                                    text = def.description.get(language),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = HistoMutedText
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (unlocked) HistoSuccessContainer else HistoSoftGray
+                            ) {
+                                Text(
+                                    text = "+${def.xpReward} ${strings.xpLabel}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (unlocked) HistoSuccess else HistoMutedText,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Topic Completion List (all 11 pillars)
+        item {
+            SectionDotHeader(title = strings.topicsCompletedLabel)
             Spacer(modifier = Modifier.height(10.dp))
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -273,7 +337,7 @@ fun ProgressScreen(
 
         // Quiz History
         item {
-            SectionDotHeader(title = strings.quizHistorySection)
+            SectionDotHeader(title = strings.quizHistoryTitle)
             Spacer(modifier = Modifier.height(10.dp))
             if (progress.quizHistory.isEmpty()) {
                 Surface(
@@ -282,18 +346,15 @@ fun ProgressScreen(
                     color = Color.White,
                     border = BorderStroke(1.dp, HistoSoftGray)
                 ) {
-                    Text(
-                        text = strings.noHistoryYet,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HistoMutedText,
-                        modifier = Modifier.padding(18.dp)
-                    )
+                    Text(strings.noQuizHistory, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText, modifier = Modifier.padding(18.dp))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    progress.quizHistory.take(6).forEach { rec ->
-                        val catTitle = HistologyCategory.entries.find { it.id == rec.categoryId }?.title?.get(language)
-                            ?: strings.allCategories
+                    progress.quizHistory.take(8).forEach { rec ->
+                        val catTitle = when (rec.categoryId) {
+                            "timed_exam" -> strings.timedExamTitle
+                            else -> HistologyCategory.entries.find { it.id == rec.categoryId }?.title?.get(language) ?: strings.allCategories
+                        }
                         val pct = if (rec.total > 0) (rec.correct * 100) / rec.total else 0
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -308,11 +369,7 @@ fun ProgressScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(catTitle, style = MaterialTheme.typography.titleSmall, color = HistoNavy)
-                                    Text(
-                                        text = dateFormatter.format(Date(rec.timestampMs)),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = HistoMutedText
-                                    )
+                                    Text(dateFormatter.format(Date(rec.timestampMs)), style = MaterialTheme.typography.bodySmall, color = HistoMutedText)
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Surface(shape = RoundedCornerShape(8.dp), color = HistoTealSoft) {
@@ -332,7 +389,7 @@ fun ProgressScreen(
 
         // Recently Studied
         item {
-            SectionDotHeader(title = strings.recentStudySection)
+            SectionDotHeader(title = strings.recentActivityTitle)
             Spacer(modifier = Modifier.height(10.dp))
             if (progress.recentItems.isEmpty()) {
                 Surface(
@@ -341,21 +398,17 @@ fun ProgressScreen(
                     color = Color.White,
                     border = BorderStroke(1.dp, HistoSoftGray)
                 ) {
-                    Text(
-                        text = strings.noRecentYet,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HistoMutedText,
-                        modifier = Modifier.padding(18.dp)
-                    )
+                    Text(strings.noActivityYet, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText, modifier = Modifier.padding(18.dp))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    progress.recentItems.take(6).forEach { recent ->
+                    progress.recentItems.take(8).forEach { recent ->
                         val title = when (recent.type) {
                             "topic" -> HistologyCategory.entries.find { it.id == recent.id }?.title?.get(language) ?: recent.id
                             "specimen" -> SpecimenCatalog.findById(recent.id).title.get(language)
                             "identify" -> strings.identifyTitle
                             "label" -> strings.labelTitle
+                            "game" -> strings.practiceTitle
                             else -> strings.quizTitle
                         }
                         Surface(
@@ -378,12 +431,7 @@ fun ProgressScreen(
                                 modifier = Modifier.padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(HistoTeal)
-                                )
+                                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(HistoTeal))
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = title,
@@ -407,10 +455,7 @@ fun ProgressScreen(
         item {
             OutlinedButton(
                 onClick = { showResetDialog = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .testTag("reset_progress_btn"),
+                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("reset_progress_btn"),
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, HistoError.copy(alpha = 0.5f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = HistoError)
@@ -432,18 +477,9 @@ private fun StatMiniTile(value: String, label: String, modifier: Modifier = Modi
         color = Color.White.copy(alpha = 0.1f)
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                color = HistoWarmWhite
-            )
+            Text(text = value, style = MaterialTheme.typography.titleLarge, color = HistoWarmWhite)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = HistoWarmWhite.copy(alpha = 0.72f),
-                maxLines = 2
-            )
+            Text(text = label, style = MaterialTheme.typography.bodySmall, color = HistoWarmWhite.copy(alpha = 0.72f), maxLines = 2)
         }
     }
 }

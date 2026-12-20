@@ -13,21 +13,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -37,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,6 +85,7 @@ fun LabelScreen(
     val strings = BilingualStrings.of(language)
     val exercises = ExerciseCatalog.labelExercises
     var selectedIdx by remember { mutableIntStateOf(0) }
+    var shuffleSeed by remember { mutableIntStateOf(0) }
     val exercise = exercises[selectedIdx.coerceIn(0, exercises.lastIndex)]
     val specimen = remember(exercise.specimenId) { SpecimenCatalog.findById(exercise.specimenId) }
 
@@ -92,8 +93,9 @@ fun LabelScreen(
     var activePinId by remember(exercise.id) { mutableStateOf(exercise.targets.firstOrNull()?.pinId) }
     var submitted by remember(exercise.id) { mutableStateOf(false) }
 
-    val optionPool = remember(exercise.id) {
-        (exercise.targets.map { it.correctOption } + exercise.distractorOptions).shuffled(kotlin.random.Random(exercise.id.hashCode()))
+    val optionPool = remember(exercise.id, shuffleSeed) {
+        (exercise.targets.map { it.correctOption } + exercise.distractorOptions)
+            .shuffled(kotlin.random.Random(exercise.id.hashCode() + shuffleSeed))
     }
 
     val score = if (submitted) {
@@ -109,17 +111,9 @@ fun LabelScreen(
     ) {
         item {
             Column {
-                Text(
-                    text = strings.labelTitle,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = HistoNavy
-                )
+                Text(strings.labelTitle, style = MaterialTheme.typography.headlineLarge, color = HistoNavy)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = strings.labelSubtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HistoMutedText
-                )
+                Text(strings.labelSubtitle, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -132,7 +126,7 @@ fun LabelScreen(
                             onClick = { selectedIdx = idx },
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("${spec.code}  ${spec.category.title.get(language)}", maxLines = 1)
+                                    Text("${spec.code}  ${spec.title.get(language)}", maxLines = 1)
                                     if (done) {
                                         Icon(
                                             Icons.Outlined.CheckCircle,
@@ -143,12 +137,28 @@ fun LabelScreen(
                                     }
                                 }
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = HistoNavy,
-                                selectedLabelColor = Color.White
-                            ),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HistoNavy, selectedLabelColor = Color.White),
                             modifier = Modifier.testTag("label_spec_chip_$idx")
                         )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { shuffleSeed += 1 }, modifier = Modifier.height(38.dp)) {
+                        Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(strings.shuffleLabel, style = MaterialTheme.typography.labelMedium)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            exercise.targets.forEach { t -> assigned[t.pinId] = t.correctOption.en }
+                            submitted = true
+                        },
+                        modifier = Modifier.height(38.dp)
+                    ) {
+                        Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(strings.showAnswerKey, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -156,11 +166,7 @@ fun LabelScreen(
 
         // Specimen canvas with clickable numbered pins
         item {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, HistoSoftGray)
-            ) {
+            Surface(shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, HistoSoftGray)) {
                 Column {
                     BoxWithConstraints(
                         modifier = Modifier
@@ -214,17 +220,12 @@ fun LabelScreen(
                                     modifier = Modifier.size(30.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "${target.number}",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = Color.White
-                                        )
+                                        Text("${target.number}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
                                     }
                                 }
                             }
                         }
                     }
-
                     Text(
                         text = exercise.instruction.get(language),
                         style = MaterialTheme.typography.bodySmall,
@@ -235,46 +236,29 @@ fun LabelScreen(
             }
         }
 
-        // Assignment picker for active marker (pre-submit)
         if (!submitted) {
             val activeTarget = exercise.targets.find { it.pinId == activePinId } ?: exercise.targets.first()
             item {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.5.dp, HistoTeal)
-                ) {
+                Surface(shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.5.dp, HistoTeal)) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier.size(28.dp).clip(CircleShape).background(HistoTeal),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = "${activeTarget.number}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
+                                Text("${activeTarget.number}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "${strings.chooseStructureFor} #${activeTarget.number}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = HistoNavy
-                            )
+                            Text("${strings.chooseLabelPrompt} #${activeTarget.number}", style = MaterialTheme.typography.titleMedium, color = HistoNavy)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             optionPool.forEachIndexed { optIdx, opt ->
                                 val chosenHere = assigned[activeTarget.pinId] == opt.en
                                 Surface(
                                     modifier = Modifier
                                         .clickable {
                                             assigned[activeTarget.pinId] = opt.en
-                                            // Advance to next unassigned marker automatically for smooth UX
                                             val nextUnassigned = exercise.targets.firstOrNull { assigned[it.pinId] == null }
                                             if (nextUnassigned != null) activePinId = nextUnassigned.pinId
                                         }
@@ -296,7 +280,6 @@ fun LabelScreen(
                 }
             }
         } else {
-            // Grading summary card
             item {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -309,19 +292,10 @@ fun LabelScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(
-                                text = strings.labelScoreTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = HistoNavy
-                            )
-                            Text(
-                                text = "$score / ${exercise.targets.size} ${strings.correctMatch.lowercase()}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = HistoTealDark
-                            )
+                            Text("${strings.scoreSummaryPrefix} $score / ${exercise.targets.size}", style = MaterialTheme.typography.titleMedium, color = HistoNavy)
                         }
                         Text(
-                            text = "${(score * 100) / exercise.targets.size}%",
+                            text = "${(score * 100) / exercise.targets.size.coerceAtLeast(1)}%",
                             style = MaterialTheme.typography.headlineLarge,
                             color = if (score == exercise.targets.size) HistoSuccess else HistoNavy
                         )
@@ -330,16 +304,14 @@ fun LabelScreen(
             }
         }
 
-        // Summary list of all markers
+        // Summary list of pins
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 exercise.targets.forEach { target ->
                     val chosenEn = assigned[target.pinId]
-                    val chosenText = optionPool.find { it.en == chosenEn }?.get(language)
-                        ?: strings.unassigned
+                    val chosenText = optionPool.find { it.en == chosenEn }?.get(language) ?: "—"
                     val isRight = chosenEn == target.correctOption.en
                     val isActive = !submitted && activePinId == target.pinId
-
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -351,53 +323,30 @@ fun LabelScreen(
                             isActive -> HistoTealSoft
                             else -> Color.White
                         },
-                        border = BorderStroke(
-                            1.dp,
-                            when {
-                                submitted && isRight -> HistoSuccess
-                                submitted && !isRight -> HistoError
-                                isActive -> HistoTeal
-                                else -> HistoSoftGray
-                            }
-                        )
+                        border = BorderStroke(1.dp, when {
+                            submitted && isRight -> HistoSuccess
+                            submitted && !isRight -> HistoError
+                            isActive -> HistoTeal
+                            else -> HistoSoftGray
+                        })
                     ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        when {
-                                            submitted && isRight -> HistoSuccess
-                                            submitted && !isRight -> HistoError
-                                            else -> HistoNavy
-                                        }
-                                    ),
+                                modifier = Modifier.size(26.dp).clip(CircleShape).background(
+                                    when {
+                                        submitted && isRight -> HistoSuccess
+                                        submitted && !isRight -> HistoError
+                                        else -> HistoNavy
+                                    }
+                                ),
                                 contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${target.number}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White
-                                )
-                            }
+                            ) { Text("${target.number}", style = MaterialTheme.typography.labelSmall, color = Color.White) }
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = chosenText,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = HistoNavy
-                                )
+                                Text(chosenText, style = MaterialTheme.typography.titleSmall, color = HistoNavy)
                                 if (submitted) {
                                     Text(
-                                        text = if (isRight) {
-                                            "${strings.correctMatch} • ${target.latinTerm}"
-                                        } else {
-                                            "${strings.wrongMatch} ${target.correctOption.get(language)} (${target.latinTerm})"
-                                        },
+                                        text = "${target.correctOption.get(language)} (${target.latinTerm})",
                                         style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                                         color = if (isRight) HistoSuccess else HistoError
                                     )
@@ -409,38 +358,31 @@ fun LabelScreen(
             }
         }
 
-        // Submit / Reset Buttons
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (submitted) {
-                    OutlinedButton(
-                        onClick = {
-                            assigned.clear()
-                            submitted = false
-                            activePinId = exercise.targets.firstOrNull()?.pinId
-                        },
-                        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("label_reset_btn"),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(strings.resetLabels)
-                    }
-                } else {
-                    Button(
-                        onClick = {
-                            submitted = true
-                            val finalScore = exercise.targets.count { assigned[it.pinId] == it.correctOption.en }
-                            if (finalScore >= (exercise.targets.size - 1).coerceAtLeast(1)) {
-                                onExerciseCompleted(exercise.id)
-                            }
-                        },
-                        enabled = assigned.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("label_submit_btn"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)
-                    ) {
-                        Text(strings.submitLabels)
-                    }
-                }
+            if (submitted) {
+                OutlinedButton(
+                    onClick = {
+                        assigned.clear()
+                        submitted = false
+                        activePinId = exercise.targets.firstOrNull()?.pinId
+                    },
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("label_reset_btn"),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text(strings.resetLabels) }
+            } else {
+                Button(
+                    onClick = {
+                        submitted = true
+                        val finalScore = exercise.targets.count { assigned[it.pinId] == it.correctOption.en }
+                        if (finalScore >= (exercise.targets.size - 1).coerceAtLeast(1)) {
+                            onExerciseCompleted(exercise.id)
+                        }
+                    },
+                    enabled = assigned.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("label_submit_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)
+                ) { Text(strings.checkLabels) }
             }
             Spacer(modifier = Modifier.height(24.dp))
         }

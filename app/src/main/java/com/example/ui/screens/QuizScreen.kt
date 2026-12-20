@@ -32,6 +32,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -66,6 +67,8 @@ fun QuizScreen(
     state: HistoLabUiState,
     onCategoryFilter: (HistologyCategory?) -> Unit,
     onDifficultyFilter: (Difficulty?) -> Unit,
+    onClinicalOnly: (Boolean) -> Unit = {},
+    onRandomize: (Boolean) -> Unit = {},
     onStartQuiz: () -> Unit,
     onSelectOption: (Int) -> Unit,
     onNextQuestion: () -> Unit,
@@ -78,7 +81,8 @@ fun QuizScreen(
 
     val matchingCount = QuizBankPart2.allQuestions.count { q ->
         (state.quizCategoryFilter == null || q.category == state.quizCategoryFilter) &&
-            (state.quizDifficultyFilter == null || q.difficulty == state.quizDifficultyFilter)
+            (state.quizDifficultyFilter == null || q.difficulty == state.quizDifficultyFilter) &&
+            (!state.quizClinicalOnly || q.isClinicalCorrelation)
     }
 
     LazyColumn(
@@ -100,16 +104,13 @@ fun QuizScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = strings.questionCounter.format(state.quizIndex + 1, state.quizQuestions.size),
+                            text = "${strings.questionProgressPrefix} ${state.quizIndex + 1}/${state.quizQuestions.size}",
                             style = MaterialTheme.typography.labelLarge,
                             color = HistoNavy
                         )
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = HistoTealSoft
-                        ) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = HistoTealSoft) {
                             Text(
-                                text = "${strings.scoreLabel}: ${state.quizScore}",
+                                text = "${strings.scoreSummaryPrefix} ${state.quizScore}",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = HistoTealDark,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -119,10 +120,7 @@ fun QuizScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
                         color = HistoTeal,
                         trackColor = HistoSoftGray
                     )
@@ -130,20 +128,10 @@ fun QuizScreen(
             }
 
             item {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, HistoSoftGray)
-                ) {
+                Surface(shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, HistoSoftGray)) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = HistoNavy
-                            ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = HistoNavy) {
                                 Text(
                                     text = q.category.title.get(language),
                                     style = MaterialTheme.typography.labelSmall,
@@ -154,11 +142,7 @@ fun QuizScreen(
                             DifficultyBadge(difficulty = q.difficulty, language = language)
                         }
                         Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = q.prompt.get(language),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = HistoNavy
-                        )
+                        Text(q.prompt.get(language), style = MaterialTheme.typography.titleLarge, color = HistoNavy)
                     }
                 }
             }
@@ -188,35 +172,25 @@ fun QuizScreen(
                             color = bg,
                             border = BorderStroke(1.2.dp, border)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            when {
-                                                answered && isOptCorrect -> HistoSuccess
-                                                answered && isOptSelected && !isOptCorrect -> HistoError
-                                                else -> HistoSoftGray
-                                            }
-                                        ),
+                                    modifier = Modifier.size(28.dp).clip(CircleShape).background(
+                                        when {
+                                            answered && isOptCorrect -> HistoSuccess
+                                            answered && isOptSelected && !isOptCorrect -> HistoError
+                                            else -> HistoSoftGray
+                                        }
+                                    ),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = letters.getOrElse(idx) { "${idx + 1}" },
+                                        letters.getOrElse(idx) { "${idx + 1}" },
                                         style = MaterialTheme.typography.labelLarge,
                                         color = if (answered && (isOptCorrect || isOptSelected)) Color.White else HistoNavy
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = opt.get(language),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = HistoNavy
-                                )
+                                Text(opt.get(language), style = MaterialTheme.typography.bodyLarge, color = HistoNavy)
                             }
                         }
                     }
@@ -232,16 +206,12 @@ fun QuizScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = if (isCorrect) strings.correctLabel else strings.incorrectLabel,
+                                if (isCorrect) strings.correctLabel else strings.incorrectLabel,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = if (isCorrect) HistoSuccess else HistoError
                             )
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = q.explanation.get(language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = HistoNavy
-                            )
+                            Text(q.explanation.get(language), style = MaterialTheme.typography.bodyMedium, color = HistoNavy)
                         }
                     }
                 }
@@ -249,10 +219,7 @@ fun QuizScreen(
                     val isLast = state.quizIndex + 1 == state.quizQuestions.size
                     Button(
                         onClick = onNextQuestion,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                            .testTag("quiz_next_btn"),
+                        modifier = Modifier.fillMaxWidth().height(52.dp).testTag("quiz_next_btn"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)
                     ) {
@@ -263,11 +230,7 @@ fun QuizScreen(
                 }
             }
             item {
-                OutlinedButton(
-                    onClick = onRestart,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
+                OutlinedButton(onClick = onRestart, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Outlined.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(strings.restartQuiz)
@@ -277,182 +240,100 @@ fun QuizScreen(
             val total = state.quizQuestions.size.coerceAtLeast(1)
             val pct = (state.quizScore * 100) / total
             item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, HistoSoftGray)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.Outlined.CheckCircle,
-                            contentDescription = null,
-                            tint = HistoSuccess,
-                            modifier = Modifier.size(52.dp)
-                        )
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, HistoSoftGray)) {
+                    Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = HistoSuccess, modifier = Modifier.size(52.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = strings.quizCompleteTitle,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = HistoNavy
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = strings.quizCompleteSubtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = HistoMutedText
-                        )
+                        Text(strings.quizCompleteTitle, style = MaterialTheme.typography.headlineLarge, color = HistoNavy)
                         Spacer(modifier = Modifier.height(20.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = "${state.quizScore}/$total",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = HistoNavy
-                                )
-                                Text(strings.scoreLabel, style = MaterialTheme.typography.labelMedium, color = HistoMutedText)
+                                Text("${state.quizScore}/$total", style = MaterialTheme.typography.displaySmall, color = HistoNavy)
+                                Text(strings.scoreSummaryPrefix.trimEnd(':'), style = MaterialTheme.typography.labelMedium, color = HistoMutedText)
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = "$pct%",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = HistoTealDark
-                                )
-                                Text(strings.accuracyLabel, style = MaterialTheme.typography.labelMedium, color = HistoMutedText)
+                                Text("$pct%", style = MaterialTheme.typography.displaySmall, color = HistoTealDark)
+                                Text(strings.quizAccuracyLabel, style = MaterialTheme.typography.labelMedium, color = HistoMutedText)
                             }
                         }
                         Spacer(modifier = Modifier.height(22.dp))
-                        Button(
-                            onClick = onRestart,
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)
-                        ) {
+                        Button(onClick = onRestart, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)) {
                             Text(strings.restartQuiz)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
-                        OutlinedButton(
-                            onClick = onReviewLibrary,
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(strings.reviewTopics)
+                        OutlinedButton(onClick = onReviewLibrary, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
+                            Text(strings.reviewLibrary)
                         }
                     }
                 }
             }
         } else {
-            // Setup Filter View
             item {
                 Column {
-                    Text(
-                        text = strings.quizTitle,
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = HistoNavy
-                    )
+                    Text(strings.quizTitle, style = MaterialTheme.typography.headlineLarge, color = HistoNavy)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = strings.quizSubtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HistoMutedText
-                    )
+                    Text(strings.quizSubtitle, style = MaterialTheme.typography.bodyMedium, color = HistoMutedText)
                 }
             }
 
             item {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, HistoSoftGray)
-                ) {
+                Surface(shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, HistoSoftGray)) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = strings.topicFilterLabel.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = HistoTealDark
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
+                        Text(strings.topicFilterLabel, style = MaterialTheme.typography.labelSmall, color = HistoTealDark)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             FilterChip(
                                 selected = state.quizCategoryFilter == null,
                                 onClick = { onCategoryFilter(null) },
                                 label = { Text(strings.allCategories) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = HistoNavy,
-                                    selectedLabelColor = Color.White
-                                )
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HistoNavy, selectedLabelColor = Color.White)
                             )
                             HistologyCategory.entries.forEach { cat ->
                                 FilterChip(
                                     selected = state.quizCategoryFilter == cat,
                                     onClick = { onCategoryFilter(cat) },
                                     label = { Text(cat.title.get(language)) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = HistoNavy,
-                                        selectedLabelColor = Color.White
-                                    )
+                                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HistoNavy, selectedLabelColor = Color.White)
                                 )
                             }
                         }
 
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = strings.difficultyFilterLabel.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = HistoTealDark
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
+                        Text(strings.difficultyFilterLabel, style = MaterialTheme.typography.labelSmall, color = HistoTealDark)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             FilterChip(
                                 selected = state.quizDifficultyFilter == null,
                                 onClick = { onDifficultyFilter(null) },
                                 label = { Text(strings.allLevels) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = HistoTeal,
-                                    selectedLabelColor = Color.White
-                                )
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HistoTeal, selectedLabelColor = Color.White)
                             )
                             Difficulty.entries.forEach { diff ->
                                 FilterChip(
                                     selected = state.quizDifficultyFilter == diff,
                                     onClick = { onDifficultyFilter(diff) },
                                     label = { Text(diff.label.get(language)) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = HistoTeal,
-                                        selectedLabelColor = Color.White
-                                    )
+                                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HistoTeal, selectedLabelColor = Color.White)
                                 )
                             }
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(strings.clinicalOnlyLabel, style = MaterialTheme.typography.bodyMedium, color = HistoNavy)
+                            Switch(checked = state.quizClinicalOnly, onCheckedChange = onClinicalOnly)
+                        }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(strings.randomizeLabel, style = MaterialTheme.typography.bodyMedium, color = HistoNavy)
+                            Switch(checked = state.quizRandomize, onCheckedChange = onRandomize)
                         }
                     }
                 }
             }
 
             item {
-                if (matchingCount == 0) {
-                    Text(
-                        text = strings.noQuestionsMatch,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HistoError
-                    )
-                }
                 Button(
                     onClick = onStartQuiz,
                     enabled = matchingCount > 0,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("quiz_start_btn"),
+                    modifier = Modifier.fillMaxWidth().height(54.dp).testTag("quiz_start_btn"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = HistoNavy)
                 ) {

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,11 +19,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,8 @@ import com.example.model.Difficulty
 import com.example.ui.theme.HistoAmber
 import com.example.ui.theme.HistoAmberContainer
 import com.example.ui.theme.HistoBorder
+import com.example.ui.theme.HistoError
+import com.example.ui.theme.HistoErrorContainer
 import com.example.ui.theme.HistoNavy
 import com.example.ui.theme.HistoSoftGray
 import com.example.ui.theme.HistoSuccess
@@ -57,6 +60,7 @@ fun HistoLabTopBar(
     showBackButton: Boolean = false,
     onBackClick: () -> Unit = {},
     onMenuClick: () -> Unit = {},
+    onSettingsClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val strings = BilingualStrings.of(language)
@@ -70,7 +74,7 @@ fun HistoLabTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showBackButton) {
@@ -97,13 +101,11 @@ fun HistoLabTopBar(
                 }
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
-
             // Brand emblem
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .background(HistoNavy),
                 contentAlignment = Alignment.Center
             ) {
@@ -111,26 +113,40 @@ fun HistoLabTopBar(
                     imageVector = Icons.Outlined.Biotech,
                     contentDescription = null,
                     tint = HistoTeal,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Text(
                 text = "HistoLab",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = HistoNavy,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
 
-            // Live Bilingual Switcher (EN | UZ)
+            // Live Trilingual Switcher (EN | UZ | RU)
             LanguageSwitcher(
                 language = language,
                 onSelect = onLanguageSelected
             )
+
+            if (onSettingsClick != null) {
+                IconButton(
+                    onClick = onSettingsClick,
+                    modifier = Modifier.testTag("top_settings_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = strings.navSettings,
+                        tint = HistoNavy,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -142,10 +158,8 @@ fun LanguageSwitcher(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
-            .padding(end = 6.dp)
-            .testTag("language_switcher"),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier.testTag("language_switcher"),
+        shape = RoundedCornerShape(22.dp),
         color = HistoSoftGray,
         border = BorderStroke(1.dp, HistoBorder)
     ) {
@@ -158,20 +172,20 @@ fun LanguageSwitcher(
                 Box(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(18.dp))
                         .background(if (active) HistoNavy else Color.Transparent)
                         .clickable { onSelect(lang) }
-                        .padding(horizontal = 12.dp)
+                        .padding(horizontal = 8.dp)
                         .semantics {
-                            contentDescription = if (lang == AppLanguage.EN) "English" else "O'zbekcha"
+                            contentDescription = lang.nativeName
                         }
                         .testTag("lang_btn_${lang.code}"),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = lang.label,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = if (active) Color.White else HistoNavy,
                         maxLines = 1
                     )
@@ -191,6 +205,7 @@ fun DifficultyBadge(
         Difficulty.BEGINNER -> HistoSuccessContainer to HistoSuccess
         Difficulty.INTERMEDIATE -> HistoTealSoft to HistoTealDark
         Difficulty.ADVANCED -> HistoAmberContainer to HistoAmber
+        Difficulty.UNIVERSITY_EXAM -> HistoErrorContainer to HistoError
     }
     Surface(
         modifier = modifier,

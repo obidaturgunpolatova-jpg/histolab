@@ -21,8 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.OfflinePin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.BilingualStrings
 import com.example.data.SpecimenCatalog
+import com.example.data.TopicLibraryDataPart2
 import com.example.model.AppLanguage
 import com.example.model.HistologyCategory
 import com.example.ui.components.CodePill
@@ -64,6 +67,8 @@ fun LearnScreen(
     language: AppLanguage,
     query: String,
     completedTopicIds: Set<String>,
+    bookmarkedTopicIds: Set<String> = emptySet(),
+    downloadedTopicIds: Set<String> = emptySet(),
     onQueryChange: (String) -> Unit,
     onSelectCategory: (HistologyCategory) -> Unit,
     modifier: Modifier = Modifier
@@ -74,11 +79,15 @@ fun LearnScreen(
             HistologyCategory.entries
         } else {
             val q = query.trim().lowercase()
-            HistologyCategory.entries.filter {
-                it.title.en.lowercase().contains(q) ||
-                    it.title.uz.lowercase().contains(q) ||
-                    it.latinTitle.lowercase().contains(q) ||
-                    it.shortSummary.get(language).lowercase().contains(q)
+            HistologyCategory.entries.filter { cat ->
+                val detail = TopicLibraryDataPart2.findByCategory(cat)
+                cat.title.en.lowercase().contains(q) ||
+                    cat.title.uz.lowercase().contains(q) ||
+                    cat.title.ru.lowercase().contains(q) ||
+                    cat.latinTitle.lowercase().contains(q) ||
+                    cat.shortSummary.get(language).lowercase().contains(q) ||
+                    detail.introduction.get(language).lowercase().contains(q) ||
+                    detail.mainCellTypes.any { it.get(language).lowercase().contains(q) }
             }
         }
     }
@@ -111,7 +120,7 @@ fun LearnScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("learn_search_input"),
-                    placeholder = { Text(strings.searchTopicsPlaceholder) },
+                    placeholder = { Text(strings.searchHint) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Search,
@@ -154,7 +163,7 @@ fun LearnScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = strings.noTopicsFound,
+                            text = strings.searchEmpty,
                             style = MaterialTheme.typography.bodyLarge,
                             color = HistoMutedText
                         )
@@ -165,6 +174,8 @@ fun LearnScreen(
             items(categories, key = { it.id }) { category ->
                 val specimen = SpecimenCatalog.findByCategory(category)
                 val completed = completedTopicIds.contains(category.id)
+                val bookmarked = bookmarkedTopicIds.contains(category.id)
+                val offline = downloadedTopicIds.contains(category.id)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -193,24 +204,35 @@ fun LearnScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 CodePill(code = category.code)
                                 DifficultyBadge(difficulty = specimen.difficulty, language = language)
                                 if (completed) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = HistoSuccessContainer
-                                    ) {
+                                    Surface(shape = CircleShape, color = HistoSuccessContainer) {
                                         Icon(
                                             imageVector = Icons.Outlined.CheckCircle,
                                             contentDescription = strings.completedBadge,
                                             tint = HistoSuccess,
-                                            modifier = Modifier
-                                                .padding(3.dp)
-                                                .size(14.dp)
+                                            modifier = Modifier.padding(3.dp).size(13.dp)
                                         )
                                     }
+                                }
+                                if (bookmarked) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Bookmark,
+                                        contentDescription = strings.bookmarkedLabel,
+                                        tint = HistoTealDark,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                                if (offline) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.OfflinePin,
+                                        contentDescription = strings.downloadedOffline,
+                                        tint = HistoNavy,
+                                        modifier = Modifier.size(14.dp)
+                                    )
                                 }
                             }
                             Spacer(modifier = Modifier.height(6.dp))
